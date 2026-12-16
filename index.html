@@ -42,13 +42,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 header{margin-bottom:28px}
 h1{font-size:28px;line-height:1.3;font-weight:700;margin:0 0 6px;letter-spacing:-.02em}
 header p{margin:0;font-size:16px;color:var(--t2)}
+header p b{font-weight:600;color:var(--pri)}
+.note{margin:32px 4px 0;font-size:13px;line-height:1.6;color:var(--t3)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
 @media(max-width:900px){.wrap{padding:24px 20px 120px}main{grid-template-columns:minmax(0,1fr);gap:24px}h1{font-size:24px}}
 </style>
 <div class="wrap">
 <header>
   <h1>레터 트리</h1>
-  <p>편지와 이름을 적으면 크리스마스 트리 엽서가 만들어져요.</p>
+  <p>편지와 이름을 적으면 크리스마스 트리 엽서가 만들어져요. <b>다시 돌리기</b>를 누를 때마다 트리 모양이 바뀌니, 마음에 드는 모양이 나올 때까지 돌려 보세요.</p>
 </header>
 <main>
   <style>
@@ -162,6 +164,7 @@ Merry X-Mas</textarea></div>
     </div>
   </div>
 </main>
+<footer class="note">방문 통계를 위해 Google 애널리틱스를 사용해요. 쓰신 편지와 이름은 이 기기에만 머물고 어디에도 전송되거나 저장되지 않아요.</footer>
 </div>
 
 <style>
