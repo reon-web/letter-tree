@@ -18,18 +18,19 @@ small{color:#8B95A1}
 <body>
 <main>
   <h1>레터 트리 통계</h1>
-  <p>통계는 Google 계정 권한이 있는 사람만 볼 수 있는 Looker Studio 리포트에 있어요. 이 페이지에는 데이터가 없어요.</p>
+  <p>통계는 Google 애널리틱스에 있어요. 권한이 있는 Google 계정으로 로그인해야만 열리고, 이 페이지에는 데이터가 없어요.</p>
   <div id="go"></div>
-  <div class="card"><small>이 페이지 주소는 누구나 열 수 있지만, 리포트는 공유를 허용한 Google 계정으로 로그인해야만 열려요.</small></div>
+  <div class="card"><small>이 페이지 주소는 누구나 열 수 있지만, 통계 화면은 이 속성에 권한이 있는 Google 계정으로만 열려요.</small></div>
 </main>
 <script>
 {
-  const REPORT_URL=''; // the Looker Studio report link, e.g. https://lookerstudio.google.com/reporting/XXXX
+  // GA4 itself is the stats screen: only Google accounts with access to this property can open it
+  const GA='https://analytics.google.com/analytics/web/#/a421057181p570336349/';
+  const links=[['실시간 방문자','realtime/overview'],['홈 요약','reports/intelligenthome'],['이벤트(제작·공유·저장)','reports/dashboard?r=events_overview'],['유입 경로','reports/dashboard?r=traffic-acquisition-v2']];
+  const REPORT_URL=''; // Looker Studio report link, if one is made later
   const go=document.getElementById('go');
-  if(/^https:\/\/lookerstudio\.google\.com\//.test(REPORT_URL)){
-    go.innerHTML='<a class="btn" id="open">통계 리포트 열기</a>';document.getElementById('open').href=REPORT_URL;
-    location.replace(REPORT_URL);
-  }else go.innerHTML='<p><b>아직 리포트가 연결되지 않았어요.</b> 리포트 링크가 정해지면 이 페이지에서 바로 이동해요.</p>';
+  go.innerHTML=(/^https:\/\/lookerstudio\.google\.com\//.test(REPORT_URL)?'<a class="btn" id="lk">Looker Studio 리포트</a>':'')+links.map((l,i)=>`<a class="btn" style="margin-top:8px${i?';background:#E8EBEE;color:#191F28':''}" href="${GA+l[1]}">${l[0]}</a>`).join('');
+  const lk=document.getElementById('lk');if(lk)lk.href=REPORT_URL;
 }
 </script>
 </body>
