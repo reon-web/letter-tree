@@ -44,7 +44,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
 <div class="wrap">
 <header>
   <h1>레터 트리</h1>
-  <p>편지와 이름을 적으면 크리스마스 트리 엽서가 만들어져요.</p>
+  <p>편지를 적으면 크리스마스 트리 엽서가 만들어져요.</p>
 </header>
 <main>
   <style>
@@ -101,6 +101,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   .box:has(textarea){display:block}
   .help{display:flex;justify-content:space-between;gap:12px;margin:8px 4px 0;font-size:13px;color:var(--t3)}
   .help b{font-weight:600;color:var(--t2)}
+  .fixed{margin:0 4px;font-size:17px;font-weight:600;color:var(--t1)}
   .affix{font-size:17px;color:var(--t2);white-space:nowrap}
   .affix:first-child{padding-left:16px}.affix:last-child{flex:1;padding-right:16px}
   #greet{padding:16px 1px;width:auto;field-sizing:content;min-width:1.5ch;max-width:7ch;flex:0 0 auto;color:var(--pri);font-weight:700;text-decoration:underline dotted 2px;text-underline-offset:6px}
@@ -117,13 +118,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   <div class="panel">
     <div class="f">
       <label for="letter">편지</label>
-      <div class="box"><textarea id="letter" maxlength="200" spellcheck="false" placeholder="전하고 싶은 말을 적어 주세요">올해도 곁에 있어 줘서 정말 고마워. 추운 겨울 따뜻하게 보내고, 새해에는 우리 더 자주 웃자. 메리 크리스마스!</textarea></div>
+      <div class="box"><textarea id="letter" maxlength="200" spellcheck="false" placeholder="전하고 싶은 말을 적어 주세요">2026 X-MAS
+올 한 해가 모두에게 즐겁고 따뜻한 기억으로 남았기를 바랍니다.
+사랑하는 사람과 마주 앉아 도란도란 이야기를 나누는 평범한 시간들이 어쩌면 당연한 일만은 아닐지도 모르겠습니다.
+더 깊이, 더 많이 사랑합시다.
+Merry X-Mas</textarea></div>
       <p class="help"><span>짧을수록 나무는 홀쭉하고 기둥은 길어져요.</span><span id="count">0/200</span></p>
     </div>
     <div class="f">
-      <label for="name">보내는 사람 (영문)</label>
-      <div class="box"><input id="name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="ALEX" value="ALEX"></div>
-      <p class="help"><span>앞 5자는 구슬에, 전체는 엽서 아래 <b>From.</b>에 들어가요.</span></p>
+      <span class="lab">보내는 사람</span>
+      <p class="fixed">reon</p>
+      <p class="help"><span>구슬에는 R·E·O·N이, 엽서 아래에는 <b>From. reon</b>이 들어가요.</span></p>
     </div>
     <div class="f">
       <span class="lab" id="greetLab">인사말</span>
@@ -511,17 +516,17 @@ async function pdfOf(c){
 
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
-const stage=$('stage'),letterEl=$('letter'),nameEl=$('name'),count=$('count'),spinBtn=$('spin'),hist=$('hist'),printBox=$('print'),greetEl=$('greet'),gcount=$('gcount');
+const stage=$('stage'),letterEl=$('letter'),SENDER='reon',count=$('count'),spinBtn=$('spin'),hist=$('hist'),printBox=$('print'),greetEl=$('greet'),gcount=$('gcount');
 {const t=$('tex');t.style.setProperty('--tex',TEX_OP);t.innerHTML=texSVG('ptx')}
 const newSeed=()=>(crypto.getRandomValues(new Uint32Array(1))[0]||1)>>>0;
 let seed,history=[],busy=false,bgKey='pink';
-try{const s=JSON.parse(localStorage.getItem('letter-tree')||'null');if(s){letterEl.value=String(s.letter||'').slice(0,MAXL);nameEl.value=String(s.name||'').slice(0,MAXN);if(BGS[s.bg])bgKey=s.bg;if(typeof s.greet==='string')greetEl.value=s.greet.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();seed=s.seed>>>0;history=(s.history||[]).slice(0,8)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('letter-tree-v2')||'null');if(s){letterEl.value=String(s.letter||'').slice(0,MAXL);if(BGS[s.bg])bgKey=s.bg;if(typeof s.greet==='string')greetEl.value=s.greet.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();seed=s.seed>>>0;history=(s.history||[]).slice(0,8)}}catch(e){}
 if(!seed)seed=newSeed();
 if(!history.includes(seed))history.unshift(seed);
 const cleanGreet=v=>v.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();
 const cleanName=v=>v.toUpperCase().replace(/[^A-Z \-']/g,'').slice(0,MAXN);
-const vals=()=>[letterEl.value,cleanName(nameEl.value),cleanGreet(greetEl.value)||'x',bgKey];
-const save=()=>{try{localStorage.setItem('letter-tree',JSON.stringify({letter:letterEl.value,name:nameEl.value,greet:greetEl.value,bg:bgKey,seed,history}))}catch(e){}};
+const vals=()=>[letterEl.value,SENDER,cleanGreet(greetEl.value)||'x',bgKey];
+const save=()=>{try{localStorage.setItem('letter-tree-v2',JSON.stringify({letter:letterEl.value,greet:greetEl.value,bg:bgKey,seed,history}))}catch(e){}};
 
 let histT;
 function render(cls=''){
@@ -553,12 +558,10 @@ spinBtn.addEventListener('click',spin);
 
 const live=()=>{render();fontsFor(...vals()).then(()=>render())};
 letterEl.addEventListener('input',live);
-nameEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanName(nameEl.value);if(c!==nameEl.value)nameEl.value=c;live()});
-nameEl.addEventListener('compositionend',()=>{nameEl.value=cleanName(nameEl.value);live()});
 $('bgs').addEventListener('click',e=>{const b=e.target.closest('button[data-bg]');if(!b||b.dataset.bg===bgKey)return;bgKey=b.dataset.bg;render()});
 greetEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanGreet(greetEl.value);if(c!==greetEl.value)greetEl.value=c;live()});
 greetEl.addEventListener('compositionend',()=>{greetEl.value=cleanGreet(greetEl.value);live()});
-nameEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();spin()}});
+
 
 /* downloads */
 let dl=null;
