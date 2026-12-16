@@ -712,7 +712,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-ac
 /* ---------- analytics (GA4) ----------
    Only actions are recorded, never the letter, the name or the greeting.
    Live data only from the public site; ?debug=1 sends to GA4 DebugView instead. */
-const GA_ID=''; // set to the GA4 measurement ID (G-XXXXXXXXXX) to turn tracking on
+const GA_ID='G-J2RXZKD6D3'; // set to the GA4 measurement ID (G-XXXXXXXXXX) to turn tracking on
 const PROD=location.hostname==='reon-web.github.io',DEBUG=/[?&]debug=1/.test(location.search);
 const evLog=[];let gaOn=false;
 if(GA_ID&&(PROD||DEBUG)){
