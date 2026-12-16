@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레터 트리 — 크리스마스 엽서</title>
+<meta name="claude:search" content="A Christmas postcard maker where your letter becomes green paper strips stacked at playful tilts into a tree, topped with a yellow star, with five red baubles holding your English name and a From line. Pick a pink, white or ivory card, spin to reroll the layout, then save a 300 DPI PNG or print at 148 x 100 mm. Hand-pasted paper collage look.">
+<meta name="description" content="편지를 쓰면 크리스마스 트리 엽서가 만들어지는 레터 트리. 148×100mm로 저장하고 인쇄할 수 있어요.">
+<meta property="og:title" content="레터 트리 — 크리스마스 엽서">
+<meta property="og:description" content="편지를 쓰면 문장이 초록 종이 조각으로 쌓여 크리스마스 트리가 돼요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/@noonnu/gmarket-sans-medium@0.1.0/index.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500&family=Jua&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+:root{
+  /* postcard color system */
+  --c-pink:#F393B9;--c-green:#2F6F3E;--c-white:#FFFBF2;--c-red:#D63A2C;--c-brown:#7A4A2B;--c-star:#F8E9A6;--c-bg-white:#FFFFFF;--c-bg-ivory:#F5EEDF;--c-star-deep:#EFC85A;--c-ink:#1F3A27;
+  /* screen UI */
+  color-scheme:light dark;
+  --bg:light-dark(#F2F4F6,#101013);--card:light-dark(#FFFFFF,#1C1C21);--field:light-dark(#F2F4F6,#2A2A31);--field-h:light-dark(#E8EBEE,#33333B);
+  --t1:light-dark(#191F28,#F2F4F6);--t2:light-dark(#4E5968,#B0B8C1);--t3:light-dark(#8B95A1,#7E8590);
+  --pri:#2F6F3E;--pri-h:#265C33;--sec:light-dark(#E8EBEE,#2A2A31);--sec-h:light-dark(#DDE1E5,#33333B);--sec-t:var(--t1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--t1);font:16px/1.5 Pretendard,"Pretendard Variable",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#print{display:none}
+@media print{@page{size:148mm 100mm;margin:0}html,body{background:#fff;margin:0}body>*:not(#print){display:none!important}#print{display:block;width:148mm;height:100mm;overflow:hidden}#print svg{display:block;width:148mm;height:100mm}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:40px 24px 56px}
+header{margin-bottom:28px}
+h1{font-size:28px;line-height:1.3;font-weight:700;margin:0 0 6px;letter-spacing:-.02em}
+header p{margin:0;font-size:16px;color:var(--t2)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+@media(max-width:900px){.wrap{padding:24px 20px 120px}main{grid-template-columns:minmax(0,1fr);gap:24px}h1{font-size:24px}}
+</style>
+<div class="wrap">
+<header>
+  <h1>레터 트리</h1>
+  <p>편지와 이름을 적으면 크리스마스 트리 엽서가 만들어져요.</p>
+</header>
+<main>
+  <style>
+  .preview{position:sticky;top:24px}
+  @media(max-width:900px){.preview{position:static}}
+  .stage{position:relative;aspect-ratio:148/100;background:var(--c-pink);border-radius:12px;overflow:hidden}
+  #stage{height:100%}
+  .stage svg{display:block;width:100%;height:100%}
+  .tex{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:var(--tex)}
+  .tex svg{width:100%;height:100%}
+  .spec{margin:12px 2px 0;font-size:13px;color:var(--t3)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+  .btn{min-height:56px;border-radius:16px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn.pri{grid-column:1/-1;background:var(--pri);color:#fff}
+  .btn.pri:hover{background:var(--pri-h)}
+  .btn.sec{background:var(--sec);color:var(--sec-t)}
+  .btn.sec:hover{background:var(--sec-h)}
+  .btn[disabled]{opacity:.5;cursor:progress}
+  .btn svg{width:20px;height:20px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .btn.go svg{transform:rotate(360deg)}
+  @media(max-width:900px){
+    .actions{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card);grid-template-columns:1.4fr 1fr 1fr}
+    .btn.pri{grid-column:auto}.btn{min-height:52px;font-size:15px}
+  }
+  .anim .b{animation:stack .5s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i)*75ms)}
+  @keyframes stack{from{transform:translateY(-70px);opacity:0}}
+  .anim .trunk{animation:grow .45s cubic-bezier(.3,1.2,.5,1) both;animation-delay:calc(var(--n)*75ms + 60ms);transform-box:fill-box;transform-origin:50% 0}
+  @keyframes grow{from{transform:scaleY(0)}}
+  .anim .o{animation:pop .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--n)*75ms + 260ms + var(--i)*45ms);transform-box:fill-box;transform-origin:center}
+  @keyframes pop{from{transform:scale(0) rotate(-120deg)}}
+  .anim .star{animation:pop .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--n)*75ms + 120ms);transform-box:fill-box;transform-origin:center}
+  .out .o,.out .star{animation:shrink .16s ease-in forwards;transform-box:fill-box;transform-origin:center}
+  .out .b,.out .trunk{transition:opacity .16s;opacity:.2}
+  @keyframes shrink{to{transform:scale(0) rotate(90deg)}}
+  </style>
+  <section class="preview" aria-label="엽서 미리보기">
+    <div class="stage"><div id="stage"></div><div class="tex" id="tex" aria-hidden="true"></div></div>
+    <p class="spec">148 × 100 mm · 이미지 300 DPI · 인쇄용 PDF 600 DPI</p>
+    <div class="actions">
+      <button class="btn pri" id="spin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>다시 돌리기</button>
+      <button class="btn sec" id="png" type="button">이미지 저장</button>
+      <button class="btn sec" id="pdf" type="button">인쇄하기</button>
+    </div>
+  </section>
+
+  <style>
+  .panel{background:var(--card);border-radius:24px;padding:28px 24px;display:grid;gap:28px}
+  .f label,.f .lab{display:block;font-size:15px;font-weight:600;color:var(--t2);margin-bottom:10px}
+  .box{display:flex;align-items:center;background:var(--field);border-radius:14px;transition:background .15s}
+  .box:focus-within{background:var(--field-h)}
+  textarea,input{width:100%;border:0;background:transparent;color:var(--t1);font:inherit;font-size:17px;padding:16px;outline:0}
+  textarea{min-height:156px;resize:vertical;line-height:1.6}
+  .box:has(textarea){display:block}
+  .help{display:flex;justify-content:space-between;gap:12px;margin:8px 4px 0;font-size:13px;color:var(--t3)}
+  .help b{font-weight:600;color:var(--t2)}
+  .affix{font-size:17px;color:var(--t2);white-space:nowrap}
+  .affix:first-child{padding-left:16px}.affix:last-child{flex:1;padding-right:16px}
+  #greet{padding:16px 1px;width:auto;field-sizing:content;min-width:1.5ch;max-width:7ch;flex:0 0 auto;color:var(--pri);font-weight:700;text-decoration:underline dotted 2px;text-underline-offset:6px}
+  #greet::placeholder{color:var(--pri);opacity:.5}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--field);border-radius:14px}
+  .seg button{min-height:44px;border-radius:10px;font-size:15px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:8px}
+  .seg button[aria-checked=true]{background:var(--card);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .seg i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+  .hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .hist button{flex:0 0 76px;aspect-ratio:148/100;padding:0;border-radius:8px;overflow:hidden;background:var(--c-pink);outline-offset:2px}
+  .hist button[aria-current=true]{outline:2px solid var(--pri)}
+  .hist svg{display:block;width:100%;height:100%}
+  </style>
+  <div class="panel">
+    <div class="f">
+      <label for="letter">편지</label>
+      <div class="box"><textarea id="letter" maxlength="200" spellcheck="false" placeholder="전하고 싶은 말을 적어 주세요">올해도 곁에 있어 줘서 정말 고마워. 추운 겨울 따뜻하게 보내고, 새해에는 우리 더 자주 웃자. 메리 크리스마스!</textarea></div>
+      <p class="help"><span>짧을수록 나무는 홀쭉하고 기둥은 길어져요.</span><span id="count">0/200</span></p>
+    </div>
+    <div class="f">
+      <label for="name">보내는 사람 (영문)</label>
+      <div class="box"><input id="name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="ALEX" value="ALEX"></div>
+      <p class="help"><span>앞 5자는 구슬에, 전체는 엽서 아래 <b>From.</b>에 들어가요.</span></p>
+    </div>
+    <div class="f">
+      <span class="lab" id="greetLab">인사말</span>
+      <div class="box"><span class="affix">merry&nbsp;</span><input id="greet" size="5" maxlength="5" autocomplete="off" spellcheck="false" placeholder="x" value="x" aria-labelledby="greetLab"><span class="affix">-mas</span></div>
+      <p class="help"><span>가운데를 영문 5자까지 바꿀 수 있어요.</span><span id="gcount">1/5</span></p>
+    </div>
+    <div class="f">
+      <span class="lab" id="bgLab">배경</span>
+      <div class="seg" id="bgs" role="radiogroup" aria-labelledby="bgLab">
+        <button type="button" role="radio" data-bg="pink" aria-checked="true"><i style="background:var(--c-pink)"></i>핑크</button>
+        <button type="button" role="radio" data-bg="white" aria-checked="false"><i style="background:var(--c-bg-white)"></i>화이트</button>
+        <button type="button" role="radio" data-bg="ivory" aria-checked="false"><i style="background:var(--c-bg-ivory)"></i>아이보리</button>
+      </div>
+    </div>
+    <div class="f">
+      <span class="lab">이전 결과</span>
+      <div class="hist" id="hist"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<style>
+dialog{border:0;border-radius:20px;padding:24px;max-width:min(720px,92vw);background:var(--card);color:var(--t1)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog p{margin:0;color:var(--t2)}
+dialog img{display:block;width:100%;height:auto;margin:16px 0;border-radius:8px}
+dialog button{width:100%;min-height:52px;border-radius:14px;background:var(--pri);color:#fff;font-weight:600}
+</style>
+<dialog id="dlg"><p id="dlgText"></p><img id="dlgImg" alt="완성된 엽서 이미지"><button id="dlgClose" type="button">닫기</button></dialog>
+<div id="print"></div>
+
+<script>
+{
+/* ---------- constants ---------- */
+const W=1480,H=1000,PX_W=1748,PX_H=1181,MAXL=200,MAXN=20;
+const LF="GmarketSansMedium, 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif";
+const OF="Jua, sans-serif";
+const TF="'Special Elite', monospace";
+const C={};
+(()=>{const s=getComputedStyle(document.documentElement);for(const k of ['pink','green','white','red','brown','ink','star','bg-white','bg-ivory','star-deep'])C[k]=s.getPropertyValue('--c-'+k).trim()})();
+
+/* ---------- seeded random ---------- */
+const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const U=(r,a,b)=>a+(b-a)*r();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=(r,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const f1=n=>Math.round(n*10)/10;
+const mctx=document.createElement('canvas').getContext('2d');
+
+/* ---------- letter → strips ---------- */
+const tokens=t=>{const o=[];t.replace(/\r/g,'').trim().split('\n').forEach((p,i)=>{if(i)o.push('\n');for(const w of p.split(/[ \t]+/))if(w)o.push(w)});return o};
+
+// Fill strips from the bottom (widest) upward, so the tree always ends wide and the top block may be short.
+function fillStrips(toks0,fs,fac,P,seed,cap){
+  const r=rng(seed), toks=toks0.slice(); let idx=toks.length-1;
+  mctx.font=`${fs}px ${LF}`; const sp=mctx.measureText(' ').width, mw=t=>mctx.measureText(t).width;
+  const lh=fs*1.22, pad=fs*.42, minW=Math.max(130,fs*3.6), out=[];
+  let w=P.wBot;
+  while(idx>=0){
+    const nl=cap.few?1:P.forced?1+Math.floor(r()*3):r()<(fs>=28?.8:.6)?1:2;
+    const dense=(36-fs)*.022,ra=U(r,Math.min(.9,P.r0+dense),Math.min(.95,P.r1+dense));
+    let tw=Math.min(cap.line,Math.max(fs*4,(w-2*pad)*ra));
+    tw=Math.max(tw,Math.min(cap.tok,(w-2*pad)*.96));
+    const lines=[];
+    for(let l=0;l<nl&&idx>=0;l++){
+      let line='',lw=0;
+      while(idx>=0){
+        const t=toks[idx];
+        if(t==='\n'){idx--;if(line)break;continue}
+        const need=line?lw+sp+mw(t):mw(t);
+        if(need<=tw){line=line?t+' '+line:t;lw=need;idx--;continue}
+        if(!line&&mw(t)<=W*.62){line=t;lw=mw(t);idx--;break} // a word never breaks if a strip can hold it
+        if(!line){ // a word longer than any strip: break it by characters
+          const ch=Array.from(t);let j=ch.length-1;
+          while(j>0&&mw(ch.slice(j-1).join(''))<=tw)j--;
+          line=ch.slice(j).join('');lw=mw(line);toks[idx]=ch.slice(0,j).join('');
+        }
+        break;
+      }
+      if(line)lines.unshift({t:line,w:lw});
+    }
+    if(!lines.length)continue;
+    const need=Math.max(...lines.map(l=>l.w))+2*pad+fs*.4;
+    out.unshift({w:Math.max(w,need),h:pad*2+lines.length*lh+U(r,0,fs*.45),lines,fs,lh,pad});
+    w=Math.max(minW*U(r,1,1.2),w*fac*U(r,.9,1.09));
+  }
+  return out;
+}
+
+function rectPoly(b,g=0){const a=b.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),hw=b.w/2+g,hh=b.h/2+g;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>[b.cx+x*c-y*s,b.cy+x*s+y*c])}
+function hit(A,B){
+  for(const P of[A,B])for(let i=0;i<4;i++){
+    const p=P[i],q=P[(i+1)%4],nx=q[1]-p[1],ny=p[0]-q[0];
+    let a1=1e9,a2=-1e9,b1=1e9,b2=-1e9;
+    for(const v of A){const d=v[0]*nx+v[1]*ny;a1=Math.min(a1,d);a2=Math.max(a2,d)}
+    for(const v of B){const d=v[0]*nx+v[1]*ny;b1=Math.min(b1,d);b2=Math.max(b2,d)}
+    if(a2<b1||b2<a1)return false;
+  }
+  return true;
+}
+
+function angles(r,k){
+  // mostly within ±5°, sometimes up to ±7°, both directions, never all one way
+  const a=[...Array(k)].map(()=>{const q=r(),m=q<.25?U(r,0,1):q<.85?U(r,1.6,5):U(r,5,7);return(r()<.5?-1:1)*m});
+  if(k>1&&(a.every(x=>x>=0)||a.every(x=>x<=0))){const i=Math.floor(r()*k);a[i]=-(a[i]||3)}
+  for(let i=1;i<k;i++)if(Math.sign(a[i])===Math.sign(a[i-1])&&Math.abs(a[i]-a[i-1])<.8)a[i]=-a[i];
+  return a;
+}
+const textPolys=b=>b.text.map(t=>{const[x0,y0,x1,y1]=t.box;return[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>{const a=b.a*Math.PI/180;return[b.cx+x*Math.cos(a)-y*Math.sin(a),b.cy+x*Math.sin(a)+y*Math.cos(a)]})});
+function addText(b){b.text=b.lines.map((l,j)=>{const y=b.h/2-b.pad-b.fs*.2-(b.lines.length-1-j)*b.lh,xr=b.w/2-b.pad;return{t:l.t,x:xr,y,box:[xr-l.w,y-b.fs*.78,xr,y+b.fs*.18]}})}
+
+// Stack strips top-down in free coordinates (axis x = 0, top at y = 0). A later strip may tuck slightly
+// under the previous one, but never over the previous strip's words.
+function stackStrips(strips,seed){
+  const r=rng(seed^0xA5A5A5),k=strips.length,ang=angles(r,k);
+  const bl=strips.map((s,i)=>({...s,a:ang[i]}));
+  for(let i=0;i<k;i++){
+    const b=bl[i];addText(b);
+    b.cx=U(r,-1,1)*Math.min(i?60:14,b.w*.08);
+    if(!i){b.cy=b.h/2+b.w/2*Math.sin(Math.abs(b.a*Math.PI/180));continue}
+    const gap=U(r,-8,14),prev=bl[i-1];
+    b.cy=prev.cy+(prev.h+b.h)/2*.3;
+    const blocked=()=>hit(rectPoly(prev,gap/2),rectPoly(b,gap/2))||textPolys(prev).some(t=>hit(t,rectPoly(b,3)))||(i>1&&(hit(rectPoly(bl[i-2],1),rectPoly(b,1))));
+    while(blocked())b.cy+=2;
+  }
+  return bl;
+}
+const ptsOf=bl=>bl.flatMap(b=>rectPoly(b));
+
+function starPts(s){const o=[];for(let i=0;i<16;i++){const a=(s.rot-90+i*22.5)*Math.PI/180,R=i%2?s.r:s.R;o.push([s.x+Math.cos(a)*R,s.y+Math.sin(a)*R])}return o}
+
+function layoutLetter(text,seed){
+  const r=rng(seed);
+  const P={wBot:U(r,900,1240),wTopF:U(r,.22,.4),r0:U(r,.5,.62),r1:U(r,.72,.86),tw:U(r,40,66),T:U(r,720,830),fewH:U(r,.58,.7),fewW:U(r,.3,.4),star:U(r,46,62),starRot:U(r,-12,12),starIn:U(r,.4,.48)};
+  const toks=tokens(text),maxW=W-120,maxH=H-112;
+  let blocks=[],fs=34;
+  if(toks.length){
+    for(fs=72;fs>=20;fs-=2){
+      mctx.font=`${fs}px ${LF}`;
+      const ws=toks.filter(t=>t!=='\n').map(t=>mctx.measureText(t).width),sp=mctx.measureText(' ').width;
+      const Tw=ws.reduce((a,b)=>a+b+sp,-sp),few=ws.length<=8;
+      // few words → one or two words per strip: a slim, tall tree. Lots of words → wide, chunky strips.
+      const cap={few,tok:Math.max(...ws),line:few?Math.max(Math.max(...ws),Tw/Math.max(1,Math.min(ws.length,Math.ceil(ws.length*.55)))*1.02):1e9};
+      const pr=(P.r0+P.r1)/2,wB=Math.min(P.wBot,Math.max(260,(Math.min(cap.line,Tw)/pr+fs)*U(r,1.02,1.16)));
+      const Pf={...P,wBot:wB},wTop=wB*P.wTopF;
+      let fac=.8;
+      for(let it=0;it<4;it++){
+        const s=fillStrips(toks,fs,fac,Pf,seed+it*31+fs,cap);
+        const k=s.length,nf=k>1?clamp((wTop/wB)**(1/(k-1)),.6,.95):fac;
+        blocks=stackStrips(s,seed+fs);
+        if(Math.abs(nf-fac)<.025||k<2)break;
+        fac=nf;
+      }
+      const p=ptsOf(blocks),h=Math.max(...p.map(q=>q[1]))+P.star*1.3+40,w=Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0]));
+      // a short letter keeps a long bare trunk: its tree may use only part of the height
+      const lim=few?P.T*P.fewH:maxH;
+      const hb=h-P.star*1.3-40;
+      if((few?hb<=lim:h<=maxH)&&h<=maxH&&w<=Math.min(maxW,few?W*P.fewW:maxW)||fs<=20)break;
+      if(fs<=24){P.r0=P.r1=.95;P.wTopF=Math.max(P.wTopF,.6);P.forced=1}
+    }
+  }
+  // star: on the tree axis, perched on the top strip
+  const top=blocks[0];
+  let sy=-P.star*.2;
+  if(top){const a=top.a*Math.PI/180;sy=top.cy-top.h/2/Math.cos(a)+(0-top.cx)*Math.tan(a)-P.star*.72}
+  const star={x:0,y:sy,R:P.star,r:P.star*P.starIn,rot:P.starRot};
+  // trunk: the less letter, the more trunk
+  const p=ptsOf(blocks),treeBottom=blocks.length?Math.max(...p.map(q=>q[1])):sy+P.star+20;
+  const used=treeBottom-(sy-P.star);
+  const expose=clamp(P.T-used,36,Math.max(36,H-112-used));
+  const last=blocks[blocks.length-1];
+  const ty=last?last.cy:sy+P.star*.6;
+  const trunk={x:-P.tw/2,y:ty,w:P.tw,h:treeBottom+expose-ty};
+  return {blocks,star,trunk,fs};
+}
+
+/* ---------- name → exactly 10 red baubles ---------- */
+function toLocal(b,x,y){const a=b.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-b.cx,dy=y-b.cy;return[dx*c+dy*s,-dx*s+dy*c]}
+// how much of each written line a bauble would hide (0..1 of the line's width, worst line)
+function cover(L,x,y,rad,lim=.22){
+  let worst=0,sum=0;
+  for(const b of L.blocks){const[lx,ly]=toLocal(b,x,y);
+    for(const t of b.text){const[x0,y0,x1,y1]=t.box;
+      const dy=Math.max(y0-ly,0,ly-y1);if(dy>=rad)continue;
+      const half=Math.sqrt(rad*rad-dy*dy),c=Math.max(0,Math.min(lx+half,x1)-Math.max(lx-half,x0));
+      worst=Math.max(worst,c/Math.max(1,Math.min((x1-x0)*lim,b.fs*(lim>.3?.9:.45))));sum+=c;
+    }}
+  return{worst,sum};
+}
+const N_ORN=5;
+function placeBaubles(L,name,seed){
+  const letters=Array.from(name.toUpperCase().replace(/[^A-Z]/g,'')).slice(0,N_ORN);
+  const B=L.blocks,area=B.reduce((s,b)=>s+b.w*b.h,0);
+  const pts=ptsOf(B),x0=B.length?Math.min(...pts.map(p=>p[0])):-120,x1=B.length?Math.max(...pts.map(p=>p[0])):120;
+  const y0=B.length?Math.min(...pts.map(p=>p[1])):L.star.y,y1=B.length?Math.max(...pts.map(p=>p[1])):L.trunk.y+200;
+  const wsum=B.reduce((s,b)=>s+b.w,0);
+  for(let att=0;att<120;att++){
+    const r=rng(seed*13+att*104729);
+    const base=clamp(Math.sqrt(area/N_ORN)*.36,25,44)*(att>40?.88:1)*(att>80?.85:1);
+    const rads=[...Array(N_ORN)].map(()=>base*U(r,.88,1.12));
+    const placed=[];let fail=false;
+    const limit=att>60?.5:.22;
+    for(const rad of rads){
+      let best=null,bs=-1e9;
+      for(let k=0;k<90;k++){
+        let x,y;
+        if(B.length&&(att<70||r()<.6)){
+          let q=r()*wsum,b=B[0];for(const bb of B){q-=bb.w;if(q<=0){b=bb;break}}
+          const lx=U(r,-b.w/2-rad*.45,b.w/2+rad*.45),ly=U(r,-b.h/2-rad*.45,b.h/2+rad*.45),a=b.a*Math.PI/180;
+          x=b.cx+lx*Math.cos(a)-ly*Math.sin(a);y=b.cy+lx*Math.sin(a)+ly*Math.cos(a);
+        }else{x=U(r,x0-rad,x1+rad);y=U(r,y0,Math.max(y0+10,y1+(B.length?rad:0)))}
+        const cv=cover(L,x,y,rad,limit);if(cv.worst>1)continue;
+        if(Math.hypot(x-L.star.x,y-L.star.y)<L.star.R+rad+4)continue;
+        let gap=1e9;for(const p of placed)gap=Math.min(gap,Math.hypot(p.x-x,p.y-y)-p.r-rad);
+        if(gap<6)continue;
+        const sc=(gap>1e8?0:Math.min(gap,200))-cv.sum*2.5+r()*40;
+        if(sc>bs){bs=sc;best={x,y,r:rad}}
+      }
+      if(!best){fail=true;break}
+      placed.push(best);
+    }
+    if(fail)continue;
+    const mx=placed.reduce((s,p)=>s+p.x,0)/N_ORN;
+    if(Math.abs(mx)>Math.max(40,(x1-x0)*.08)&&att<90)continue;
+    const chars=shuffle(r,[...letters,...Array(N_ORN-letters.length).fill('')]);
+    return placed.map((p,i)=>({...p,ch:chars[i],rot:U(r,-14,14),
+      lp:{pos:'clrtb'[Math.floor(r()*5)],dist:U(r,.2,.3),jx:U(r,-.05,.05),jy:U(r,-.05,.05),rot:U(r,-22,22),sk:U(r,-8,8),fk:U(r,.92,1.04)}}));
+  }
+  return [];
+}
+
+function design(seed,letter,name,greet,bg='pink'){
+  const L=layoutLetter(letter,seed);
+  L.orn=placeBaubles(L,name,seed);
+  // centre the whole composition (star, strips, baubles, trunk) on the card
+  const xs=[],ys=[];
+  for(const p of [...ptsOf(L.blocks),...starPts(L.star)]){xs.push(p[0]);ys.push(p[1])}
+  for(const o of L.orn){xs.push(o.x-o.r,o.x+o.r);ys.push(o.y-o.r,o.y+o.r)}
+  const t=L.trunk;xs.push(t.x,t.x+t.w);ys.push(t.y,t.y+t.h);
+  const dx=W/2-(Math.min(...xs)+Math.max(...xs))/2,dy=H/2-(Math.min(...ys)+Math.max(...ys))/2;
+  for(const b of L.blocks){b.cx+=dx;b.cy+=dy}
+  for(const o of L.orn){o.x+=dx;o.y+=dy}
+  L.star.x+=dx;L.star.y+=dy;t.x+=dx;t.y+=dy;
+  L.box=[Math.min(...xs)+dx,Math.min(...ys)+dy,Math.max(...xs)+dx,Math.max(...ys)+dy];
+  return {...L,seed,greet,bg,from:name.trim()};
+}
+
+// optical centring: centre the glyph's ink box (not its text box) on the bauble, one size rule for all letters
+function glyph(ch,rad){
+  let fs=rad*1.1;mctx.font=`${fs}px ${OF}`;
+  let m=mctx.measureText(ch);
+  const hw=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/2,hh=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/2;
+  const k=Math.min(1,rad*.74/Math.hypot(hw,hh*.9));fs*=k;
+  return{fs,x:(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2*k,y:(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2*k};
+}
+/* ---------- ornament art ---------- */
+// letter painted on the bauble: centre / left / right / top / bottom, tilted and foreshortened by the curve, always inside
+function letterTx(b){
+  const R=b.r,L=b.lp,dir={c:[0,0],l:[-1,0],r:[1,0],t:[0,-1],b:[0,1]}[L.pos];
+  let dist=L.pos==='c'?0:R*L.dist,fs=R*L.fk,g;
+  const sq=1-(L.pos==='c'?0:L.dist*.5),sx=dir[0]?sq:1,sy=dir[1]?sq:1,a=L.rot*Math.PI/180;
+  for(let k=0;k<12;k++){
+    mctx.font=`${fs}px ${OF}`;const m=mctx.measureText(b.ch);
+    const hw=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/2,hh=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/2;
+    g={fs,x:(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,y:(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2};
+    const tx=dir[0]*dist+L.jx*R,ty=dir[1]*dist+L.jy*R;
+    const far=Math.max(...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const x=u*hw*sx*1.06,y=v*hh*sy*1.06;return Math.hypot(tx+x*Math.cos(a)-y*Math.sin(a),ty+x*Math.sin(a)+y*Math.cos(a))}));
+    Object.assign(g,{tx,ty,sx,sy,rot:L.rot,sk:L.sk*(dir[0]||.4)});
+    if(far<=R*.86)break;
+    fs*=.93;dist*=.9;
+  }
+  return g;
+}
+function ornSVG(b){
+  let s=`<circle r="${f1(b.r)}" fill="${C.red}"/>`;
+  if(b.ch){const g=letterTx(b);
+    s+=`<g transform="translate(${f1(g.tx)} ${f1(g.ty)}) rotate(${f1(g.rot)}) skewX(${f1(g.sk)}) scale(${g.sx.toFixed(3)} ${g.sy.toFixed(3)})"><text x="${f1(g.x)}" y="${f1(g.y)}" font-family="${OF}" font-size="${f1(g.fs)}" text-anchor="middle" fill="${C.white}" fill-opacity=".96">${esc(b.ch)}</text></g>`}
+  return s;
+}
+function ornPaint(ctx,b){
+  ctx.fillStyle=C.red;ctx.beginPath();ctx.arc(0,0,b.r,0,Math.PI*2);ctx.fill();
+  if(b.ch){const g=letterTx(b);
+    ctx.save();ctx.translate(g.tx,g.ty);ctx.rotate(g.rot*Math.PI/180);ctx.transform(1,0,Math.tan(g.sk*Math.PI/180),1,0,0);ctx.scale(g.sx,g.sy);
+    ctx.font=`${g.fs}px ${OF}`;ctx.textAlign='center';ctx.globalAlpha=.96;ctx.fillStyle=C.white;ctx.fillText(b.ch,g.x,g.y);ctx.restore()}
+}
+
+/* ---------- matte art-paper texture (same filter for screen, PNG and print) ---------- */
+const TEX_OP=.3;
+const texFilter=id=>`<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="11" result="g"/><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="3" seed="4" result="f"/><feComposite in="g" in2="f" operator="arithmetic" k2="0.86" k3="0.14"/><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1"/><feComponentTransfer><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer></filter>`;
+const texSVG=(id,w,h)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"${w?` width="${w}" height="${h}"`:''} preserveAspectRatio="none">${texFilter(id)}<rect width="${W}" height="${H}" filter="url(#${id})"/></svg>`;
+async function paintTexture(ctx,w,h){
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(texSVG('t',w,h));
+  try{await img.decode()}catch(e){return}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=TEX_OP;ctx.drawImage(img,0,0,w,h);ctx.restore();
+}
+const SCALE=.945;
+const BGS={pink:{bg:()=>C.pink,star:()=>C.star,label:'핑크'},white:{bg:()=>C['bg-white'],star:()=>C['star-deep'],label:'화이트'},ivory:{bg:()=>C['bg-ivory'],star:()=>C['star-deep'],label:'아이보리'}};
+const bgOf=d=>BGS[d.bg]||BGS.pink; // whole tree at 90%, about the card centre
+let uidN=0;
+const corner=d=>[{t:`merry ${d.greet||'x'}-mas`,x:72,y:104,a:'start'},...(d.from?[{t:'From. '+d.from,x:1408,y:952,a:'end'}]:[])];
+
+/* ---------- SVG renderer ---------- */
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toSVG(d,cls='',tex=false){
+  const o=[],t=d.trunk,u=++uidN;
+  o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="${cls}" style="--n:${d.blocks.length}" role="img" aria-label="편지 트리 엽서">`);
+  o.push(`<rect width="${W}" height="${H}" fill="${bgOf(d).bg()}"/>`);
+  for(const c of corner(d))o.push(`<text x="${c.x}" y="${c.y}" font-family="${TF}" font-size="24" text-anchor="${c.a}" fill="${C.ink}" letter-spacing="1">${esc(c.t)}</text>`);
+  const st=d.star;
+  o.push(`<g transform="translate(${W/2} ${H/2}) scale(${SCALE}) translate(${-W/2} ${-H/2})">`);
+  o.push(`<rect class="trunk" x="${f1(t.x)}" y="${f1(t.y)}" width="${f1(t.w)}" height="${f1(t.h)}" fill="${C.brown}"/>`);
+  d.blocks.forEach((b,i)=>{
+    o.push(`<g class="b" style="--i:${i}"><g transform="translate(${f1(b.cx)} ${f1(b.cy)}) rotate(${f1(b.a)})"><rect x="${f1(-b.w/2)}" y="${f1(-b.h/2)}" width="${f1(b.w)}" height="${f1(b.h)}" fill="${C.green}"/>`);
+    for(const l of b.text)o.push(`<text x="${f1(l.x)}" y="${f1(l.y)}" font-family="${LF}" font-size="${b.fs}" text-anchor="end" fill="${C.white}">${esc(l.t)}</text>`);
+    o.push('</g></g>');
+  });
+  o.push(`<g class="star"><polygon points="${starPts(st).map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${bgOf(d).star()}"/></g>`);
+  d.orn.forEach((b,i)=>o.push(`<g class="o" style="--i:${i}"><g transform="translate(${f1(b.x)} ${f1(b.y)}) rotate(${f1(b.rot)})">${ornSVG(b)}</g></g>`));
+  o.push('</g>');
+  if(tex)o.push(`${texFilter('pt'+u)}<rect width="${W}" height="${H}" filter="url(#pt${u})" opacity="${TEX_OP}" style="mix-blend-mode:soft-light"/>`);
+  o.push('</svg>');
+  return o.join('');
+}
+
+/* ---------- canvas renderer (PNG / PDF) ---------- */
+function paint(ctx,d,k){
+  ctx.setTransform(k,0,0,k,0,0);
+  ctx.fillStyle=bgOf(d).bg();ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=C.ink;ctx.font=`24px ${TF}`;ctx.textBaseline='alphabetic';
+  if('letterSpacing'in ctx)ctx.letterSpacing='1px';
+  for(const c of corner(d)){ctx.textAlign=c.a==='end'?'right':'left';ctx.fillText(c.t,c.x,c.y)}
+  if('letterSpacing'in ctx)ctx.letterSpacing='0px';
+  ctx.save();ctx.translate(W/2,H/2);ctx.scale(SCALE,SCALE);ctx.translate(-W/2,-H/2);
+  const t=d.trunk;ctx.fillStyle=C.brown;ctx.fillRect(t.x,t.y,t.w,t.h);
+  for(const b of d.blocks){
+    ctx.save();ctx.translate(b.cx,b.cy);ctx.rotate(b.a*Math.PI/180);
+    ctx.fillStyle=C.green;ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);
+    ctx.fillStyle=C.white;ctx.font=`${b.fs}px ${LF}`;ctx.textAlign='right';
+    for(const l of b.text)ctx.fillText(l.t,l.x,l.y);
+    ctx.restore();
+  }
+  ctx.fillStyle=bgOf(d).star();ctx.beginPath();starPts(d.star).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();
+  ctx.textAlign='center';
+  for(const b of d.orn){
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot*Math.PI/180);
+    ornPaint(ctx,b);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+async function fontsFor(letter,name){
+  try{await Promise.all([document.fonts.load('40px GmarketSansMedium',letter||'A'),document.fonts.load('40px "IBM Plex Sans KR"',letter||'A'),document.fonts.load('40px Jua',name||'A'),document.fonts.load('24px "Special Elite"',"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .-'")])}catch(e){}
+}
+
+/* ---------- file encoders ---------- */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=0xFFFFFFFF;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const blobOf=(c,type,q)=>new Promise(res=>c.toBlob(res,type,q));
+async function pngWithDpi(c){
+  const src=new Uint8Array(await(await blobOf(c,'image/png')).arrayBuffer());
+  const ch=new Uint8Array(21),v=new DataView(ch.buffer);
+  v.setUint32(0,9);ch.set([112,72,89,115],4);v.setUint32(8,11811);v.setUint32(12,11811);ch[16]=1;v.setUint32(17,crc(ch.subarray(4,17)));
+  const out=new Uint8Array(src.length+21);out.set(src.subarray(0,33));out.set(ch,33);out.set(src.subarray(33),54);
+  return new Blob([out],{type:'image/png'});
+}
+async function pdfOf(c){
+  // lossless: raw RGB, Flate-compressed (zlib) for the PDF image stream
+  const {data}=c.getContext('2d').getImageData(0,0,c.width,c.height),rgb=new Uint8Array(c.width*c.height*3);
+  for(let i=0,j=0;i<data.length;i+=4,j+=3){rgb[j]=data[i];rgb[j+1]=data[i+1];rgb[j+2]=data[i+2]}
+  const img=new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const wPt=(148/25.4*72).toFixed(2),hPt=(100/25.4*72).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const content=`q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q`;
+  add('%PDF-1.4\n');
+  const obj=(n,body)=>{offs[n]=len;add(`${n} 0 obj\n${body}\nendobj\n`)};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4]=len;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${img.length} >>\nstream\n`);add(img);add('\nendstream\nendobj\n');
+  obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const x=len;add(`xref\n0 6\n0000000000 65535 f \n${[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const stage=$('stage'),letterEl=$('letter'),nameEl=$('name'),count=$('count'),spinBtn=$('spin'),hist=$('hist'),printBox=$('print'),greetEl=$('greet'),gcount=$('gcount');
+{const t=$('tex');t.style.setProperty('--tex',TEX_OP);t.innerHTML=texSVG('ptx')}
+const newSeed=()=>(crypto.getRandomValues(new Uint32Array(1))[0]||1)>>>0;
+let seed,history=[],busy=false,bgKey='pink';
+try{const s=JSON.parse(localStorage.getItem('letter-tree')||'null');if(s){letterEl.value=String(s.letter||'').slice(0,MAXL);nameEl.value=String(s.name||'').slice(0,MAXN);if(BGS[s.bg])bgKey=s.bg;if(typeof s.greet==='string')greetEl.value=s.greet.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();seed=s.seed>>>0;history=(s.history||[]).slice(0,8)}}catch(e){}
+if(!seed)seed=newSeed();
+if(!history.includes(seed))history.unshift(seed);
+const cleanGreet=v=>v.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();
+const cleanName=v=>v.toUpperCase().replace(/[^A-Z \-']/g,'').slice(0,MAXN);
+const vals=()=>[letterEl.value,cleanName(nameEl.value),cleanGreet(greetEl.value)||'x',bgKey];
+const save=()=>{try{localStorage.setItem('letter-tree',JSON.stringify({letter:letterEl.value,name:nameEl.value,greet:greetEl.value,bg:bgKey,seed,history}))}catch(e){}};
+
+let histT;
+function render(cls=''){
+  const d=design(seed,...vals());
+  stage.innerHTML=toSVG(d,cls);
+  printBox.innerHTML=toSVG(d,'',true);
+  gcount.textContent=`${greetEl.value.length}/5`;
+  stage.parentNode.style.background=bgOf(d).bg();
+  for(const b of document.querySelectorAll('#bgs button'))b.setAttribute('aria-checked',b.dataset.bg===bgKey);
+  const n=letterEl.value.length;count.textContent=`${n}/${MAXL}`;count.classList.toggle('full',n>=MAXL);
+  clearTimeout(histT);histT=setTimeout(drawHistory,cls?0:350);
+  save();
+}
+function drawHistory(){
+  const v=vals(),cells=history.map(s=>`<button type="button" data-s="${s}" aria-current="${s===seed}" aria-label="이전 결과 ${history.indexOf(s)+1} 다시 보기">${toSVG(design(s,...v))}</button>`);
+  while(cells.length<8)cells.push('<div class="empty"></div>');
+  hist.innerHTML=cells.join('');
+}
+hist.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||busy)return;seed=+b.dataset.s;render('anim')});
+
+function spin(){
+  if(busy)return;busy=true;
+  const s=newSeed();
+  spinBtn.classList.remove('go');void spinBtn.offsetWidth;spinBtn.classList.add('go');
+  const svg=stage.querySelector('svg');if(svg)svg.classList.add('out');
+  setTimeout(()=>{seed=s;history=[s,...history.filter(x=>x!==s)].slice(0,8);render('anim');busy=false},170);
+}
+spinBtn.addEventListener('click',spin);
+
+const live=()=>{render();fontsFor(...vals()).then(()=>render())};
+letterEl.addEventListener('input',live);
+nameEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanName(nameEl.value);if(c!==nameEl.value)nameEl.value=c;live()});
+nameEl.addEventListener('compositionend',()=>{nameEl.value=cleanName(nameEl.value);live()});
+$('bgs').addEventListener('click',e=>{const b=e.target.closest('button[data-bg]');if(!b||b.dataset.bg===bgKey)return;bgKey=b.dataset.bg;render()});
+greetEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanGreet(greetEl.value);if(c!==greetEl.value)greetEl.value=c;live()});
+greetEl.addEventListener('compositionend',()=>{greetEl.value=cleanGreet(greetEl.value);live()});
+nameEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();spin()}});
+
+/* downloads */
+let dl=null;
+const standalone=(()=>{try{return window.self===window.top&&!window.claude}catch(e){return false}})();
+(async()=>{try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){dl=null}})();
+const dlg=$('dlg');$('dlgClose').onclick=()=>dlg.close();
+function showImage(c,note){$('dlgText').textContent=note;$('dlgImg').src=c.toDataURL('image/png');dlg.showModal()}
+async function exportAs(kind,btn){
+  btn.disabled=true;const label=btn.textContent;btn.textContent='만드는 중…';
+  try{
+    await fontsFor(...vals());
+    const d=design(seed,...vals()),c=document.createElement('canvas'),dpi=kind==='png'?1:2;c.width=PX_W*dpi;c.height=Math.round(PX_H*dpi);
+    paint(c.getContext('2d'),d,c.width/W);
+    await paintTexture(c.getContext('2d'),c.width,c.height);
+    const name=`letter-tree-postcard.${kind}`,blob=kind==='png'?await pngWithDpi(c):await pdfOf(c);
+    if(dl){
+      try{await dl.save({filename:name,data:blob})}
+      catch(err){if(!/declin|cancel|abort/i.test(String(err&&(err.code||err.message))))showImage(c,'저장이 막혀 있어 이미지를 띄웠습니다. 이미지를 길게 누르거나 오른쪽 클릭해 저장하세요.')}
+    }else if(standalone){ // hosted as a normal website: plain browser download
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }else showImage(c,'이 화면에서는 파일 저장을 쓸 수 없어 이미지를 띄웠습니다. 이미지를 길게 누르거나 오른쪽 클릭해 저장한 뒤 148 × 100 mm로 인쇄하세요.');
+  }finally{btn.disabled=false;btn.textContent=label}
+}
+$('png').addEventListener('click',e=>exportAs('png',e.currentTarget));
+let printing=false;
+$('pdf').addEventListener('click',e=>{if(standalone&&!dl){if(printing)return;printing=true;render();setTimeout(()=>{printing=false;window.print()},50)}else exportAs('pdf',e.currentTarget)});
+
+let fontsOK=false;
+Promise.race([fontsFor(...vals()).then(()=>fontsOK=true),new Promise(r=>setTimeout(r,1500))]).then(()=>{render('anim');if(!fontsOK)fontsFor(...vals()).then(()=>render())});
+
+window.__tree={paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
+}
+</script>
+</body>
+</html>
