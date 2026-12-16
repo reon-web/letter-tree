@@ -108,7 +108,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   textarea,input{width:100%;border:0;background:transparent;color:var(--t1);font:inherit;font-size:17px;padding:16px;outline:0}
   textarea{min-height:156px;resize:vertical;line-height:1.6}
   .box.area{display:block}
-  .help{display:flex;justify-content:space-between;gap:12px;margin:8px 4px 0;font-size:13px;color:var(--t3)}
+  .help{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 4px 0;font-size:13px;color:var(--t3)}
+  .help span:first-child{flex:1;min-width:0}.help span:last-child:not(:first-child){flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
   .help b{font-weight:600;color:var(--t2)}
   .fixed{margin:0 4px;font-size:17px;font-weight:600;color:var(--t1)}
   .affix{font-size:17px;color:var(--t2);white-space:nowrap}
@@ -137,7 +138,7 @@ Merry X-Mas</textarea></div>
     <div class="f">
       <label for="name">보내는 사람 (영문)</label>
       <div class="box"><input id="name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="reon" value="reon"></div>
-      <p class="help"><span>영문 5자까지, 구슬과 엽서 아래 <b>From.</b>에 함께 들어가요.</span><span id="ncount">4/5</span></p>
+      <p class="help"><span>영문 5자 · 구슬과 <b>From.</b>에 들어가요.</span><span id="ncount">4/5</span></p>
     </div>
     <div class="f">
       <span class="lab" id="greetLab">인사말</span>
@@ -163,10 +164,41 @@ Merry X-Mas</textarea></div>
 <style>
 dialog{border:0;border-radius:20px;padding:24px;max-width:min(720px,92vw);background:var(--card);color:var(--t1)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog p{margin:0;color:var(--t2)}
-dialog img{display:block;width:100%;height:auto;margin:16px 0;border-radius:8px}
-dialog button{width:100%;min-height:52px;border-radius:14px;background:var(--pri);color:#fff;font-weight:600}
+#dlg p{margin:0;color:var(--t2)}
+#dlg img{display:block;width:100%;height:auto;margin:16px 0;border-radius:8px}
+#dlg button{width:100%;min-height:52px;border-radius:14px;background:var(--pri);color:#fff;font-weight:600}
 </style>
+<style>
+#sheet{padding:0;width:min(440px,100vw);max-width:100vw;border-radius:24px;overflow:hidden}
+@media(max-width:600px){#sheet{margin:auto auto 0;width:100vw;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
+#sheet::backdrop{background:rgba(0,0,0,.55)}
+.sh-top{display:flex;justify-content:center;padding:20px 20px 8px;background:var(--field)}
+.sh-top img{display:block;height:min(42vh,360px);width:auto;max-width:100%;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.sh-top .ph{height:min(42vh,360px);aspect-ratio:9/16;border-radius:12px;background:var(--card);display:grid;place-items:center;color:var(--t3);font-size:14px}
+.sh-title{margin:16px 20px 4px;font-size:17px;font-weight:700}
+.sh-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 12px 4px}
+.sh-row button{display:grid;justify-items:center;gap:8px;padding:8px 0;border-radius:14px;font-size:13px;color:var(--t2)}
+.sh-row button:active{background:var(--field)}
+.sh-row i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--field);color:var(--t1)}
+.sh-row i.ig{background:var(--c-red);color:#fff}
+.sh-row svg{width:24px;height:24px}
+.sh-save{display:block;margin:12px 20px 20px;width:calc(100% - 40px);min-height:52px;border-radius:14px;background:var(--pri);color:#fff;font-size:16px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;pointer-events:none;background:#191F28;color:#fff;font-size:14px;padding:12px 16px;border-radius:12px;transition:opacity .2s,transform .2s;z-index:20;max-width:calc(100vw - 40px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<dialog id="sheet" aria-labelledby="shTitle">
+  <div class="sh-top" id="shTop"><div class="ph">엽서를 준비하는 중…</div></div>
+  <p class="sh-title" id="shTitle">엽서 공유하기</p>
+  <div class="sh-row">
+    <button type="button" data-act="ig"><i class="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></i>인스타그램</button>
+    <button type="button" data-act="sms"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i>메시지</button>
+    <button type="button" data-act="line"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-.7 0-1.4-.1-2-.2L6 20v-3.5C4.2 15.2 3 13.2 3 11c0-3.9 4-7 9-7z"/></svg></i>라인</button>
+    <button type="button" data-act="copy"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i>링크 복사</button>
+    <button type="button" data-act="more"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></i>더보기</button>
+  </div>
+  <button type="button" class="sh-save" data-act="save">이미지 저장</button>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"><p id="dlgText"></p><img id="dlgImg" alt="완성된 엽서 이미지"><button id="dlgClose" type="button">닫기</button></dialog>
 <div id="print"></div>
 
@@ -433,8 +465,8 @@ function ornPaint(ctx,b){
 }
 
 /* ---------- matte art-paper texture (same filter for screen, PNG and print) ---------- */
-const TEX_OP=.3;
-const texFilter=(id,vw=W,vh=H)=>`<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${vw}" height="${vh}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="11" result="g"/><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="3" seed="4" result="f"/><feComposite in="g" in2="f" operator="arithmetic" k2="0.86" k3="0.14"/><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1"/><feComponentTransfer><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer></filter>`;
+const TEX_OP=.42;
+const texFilter=(id,vw=W,vh=H)=>`<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${vw}" height="${vh}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="3" seed="11" result="g"/><feTurbulence type="fractalNoise" baseFrequency="0.006 0.07" numOctaves="3" seed="4" result="f"/><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="23" result="m"/><feComposite in="g" in2="f" operator="arithmetic" k2="0.62" k3="0.38" result="gf"/><feComposite in="gf" in2="m" operator="arithmetic" k2="0.82" k3="0.18"/><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1"/><feComponentTransfer><feFuncR type="linear" slope="2.6" intercept="-0.8"/><feFuncG type="linear" slope="2.6" intercept="-0.8"/><feFuncB type="linear" slope="2.6" intercept="-0.8"/></feComponentTransfer></filter>`;
 const texSVG=(id,w,h,vw=W,vh=H)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(vw)} ${f1(vh)}"${w?` width="${w}" height="${h}"`:''} preserveAspectRatio="none">${texFilter(id,f1(vw),f1(vh))}<rect width="${f1(vw)}" height="${f1(vh)}" filter="url(#${id})"/></svg>`;
 async function paintTexture(ctx,w,h,k){ // k: px per card unit, keeps the grain the same size as on the card
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(k?texSVG('t',w,h,w/k,h/k):texSVG('t',w,h));
@@ -552,6 +584,7 @@ const stage=$('stage'),letterEl=$('letter'),nameEl=$('name'),count=$('count'),sp
 const newSeed=()=>(crypto.getRandomValues(new Uint32Array(1))[0]||1)>>>0;
 let seed,history=[],busy=false,bgKey='pink';
 try{const s=JSON.parse(localStorage.getItem('letter-tree-v2')||'null');if(s){letterEl.value=String(s.letter||'').slice(0,MAXL);if(typeof s.name==='string')nameEl.value=s.name.replace(/[^A-Za-z]/g,'').slice(0,5);if(BGS[s.bg])bgKey=s.bg;if(typeof s.greet==='string')greetEl.value=s.greet.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();seed=s.seed>>>0;history=(s.history||[]).slice(0,8)}}catch(e){}
+const firstVisit=!seed;
 if(!seed)seed=newSeed();
 if(!history.includes(seed))history.unshift(seed);
 const cleanGreet=v=>v.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();
@@ -615,24 +648,40 @@ async function shareCanvas(){
 let shareReady=null,shareT;
 const shareKey=()=>[W,seed,...vals()].join('\u0001');
 function prepareShare(){clearTimeout(shareT);shareT=setTimeout(async()=>{const key=shareKey();try{const c=await shareCanvas();const blob=await blobOf(c,'image/png');if(key===shareKey())shareReady={key,c,file:new File([blob],'letter-tree-story.png',{type:'image/png'})}}catch(e){}},700)}
-async function share(btn){
+const SITE='https://reon-web.github.io/letter-tree/',SH_TEXT='편지로 만든 크리스마스 트리 엽서';
+const canFiles=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}))}catch(e){return false}};
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400)}
+async function readyShare(){
   let r=shareReady&&shareReady.key===shareKey()?shareReady:null;
-  const canFiles=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}))}catch(e){return false}};
-  if(r&&canFiles(r.file)){ // ready: call the share sheet straight from the tap
-    try{await navigator.share({files:[r.file]});return}
-    catch(err){if(err&&err.name==='AbortError')return}
-  }
-  btn.disabled=true;const label=btn.textContent;btn.textContent='만드는 중…';
-  try{
-    if(!r){const c=await shareCanvas();const blob=await blobOf(c,'image/png');r=shareReady={key:shareKey(),c,file:new File([blob],'letter-tree-story.png',{type:'image/png'})}}
-    if(canFiles(r.file)){
-      try{await navigator.share({files:[r.file]});return}
-      catch(err){if(err&&err.name==='AbortError')return}
-    }
-    if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'레터 트리',text:'편지로 만든 크리스마스 트리 엽서',url:location.href.split('#')[0]});return}catch(err){if(err&&err.name==='AbortError')return}}
-    await deliver(r.file,'letter-tree-story.png',r.c,'공유 시트를 열 수 없어 이미지를 띄웠어요. 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.');
-  }finally{btn.disabled=false;btn.textContent=label}
+  if(!r){const c=await shareCanvas(),blob=await blobOf(c,'image/png');r=shareReady={key:shareKey(),c,file:new File([blob],'letter-tree-story.png',{type:'image/png'})}}
+  return r;
 }
+async function share(){ // open the sheet; the card image is ready before any app button is tapped
+  const sh=$('sheet'),top=$('shTop');top.innerHTML='<div class="ph">엽서를 준비하는 중…</div>';sh.showModal();
+  try{const r=await readyShare();if(!r.url)r.url=URL.createObjectURL(r.file);top.innerHTML=`<img src="${r.url}" alt="공유할 엽서 이미지">`}
+  catch(e){top.innerHTML='<div class="ph">이미지를 만들지 못했어요</div>'}
+}
+async function copyLink(){
+  try{await navigator.clipboard.writeText(SITE);toast('링크를 복사했어요');return}catch(e){}
+  const t=document.createElement('textarea');t.value=SITE;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();
+  toast(ok?'링크를 복사했어요':'복사가 막혀 있어요: '+SITE);
+}
+async function sheetAct(act){
+  const r=shareReady&&shareReady.key===shareKey()?shareReady:await readyShare();
+  if(act==='ig'||act==='more'){
+    if(canFiles(r.file)){try{await navigator.share(act==='ig'?{files:[r.file]}:{files:[r.file],title:'레터 트리',text:SH_TEXT});return}catch(err){if(err&&err.name==='AbortError')return}}
+    if(act==='more'&&navigator.share){try{await navigator.share({title:'레터 트리',text:SH_TEXT,url:SITE});return}catch(err){if(err&&err.name==='AbortError')return}}
+    await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.');
+    if(act==='ig')toast('이미지를 저장했어요. 인스타그램에서 올려 주세요');
+    return;
+  }
+  if(act==='save'){await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장해 주세요.');return}
+  if(act==='copy')return copyLink();
+  const msg=`${SH_TEXT} ${SITE}`;
+  const url=act==='sms'?`sms:?&body=${encodeURIComponent(msg)}`:`https://line.me/R/share?text=${encodeURIComponent(msg)}`;
+  const a=document.createElement('a');a.href=url;if(act==='line'){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);a.click();a.remove();
+}
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b){sheetAct(b.dataset.act);return}if(e.target===e.currentTarget)e.currentTarget.close()});
 
 /* downloads */
 let dl=null;
@@ -663,7 +712,7 @@ async function exportAs(kind,btn){
 }
 $('png').addEventListener('click',e=>exportAs('png',e.currentTarget));
 let printing=false;
-$('share').addEventListener('click',e=>share(e.currentTarget));
+$('share').addEventListener('click',()=>share());
 $('pdf').addEventListener('click',e=>{if(standalone&&!dl){if(printing)return;printing=true;render();setTimeout(()=>{printing=false;window.print()},50)}else exportAs('pdf',e.currentTarget)});
 
 /* phones get a portrait postcard; tablets and desktops keep landscape */
@@ -681,10 +730,21 @@ applyOrient();
 if(window.visualViewport){const vv=window.visualViewport,kb=()=>document.body.classList.toggle('kb',vv.height<window.innerHeight*.78);vv.addEventListener('resize',kb);kb()}
 document.addEventListener('focusin',e=>{if(e.target.matches('textarea,input'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)});
 
+function treeScore(d){ // narrow top, steadily wider strips, gentle tilts
+  const b=d.blocks;if(b.length<2)return 0;
+  let up=0;for(let i=1;i<b.length;i++)if(b[i].w>=b[i-1].w*.98)up++;
+  const taper=1-b[0].w/b[b.length-1].w,tilt=b.reduce((s,x)=>s+Math.abs(x.a),0)/b.length;
+  return up/(b.length-1)*2+taper*1.5-Math.max(0,tilt-2.5)*.3;
+}
+function pickTreeSeed(){
+  let best=seed,bs=-1e9;
+  for(let i=0;i<10;i++){const s=i?newSeed():seed,v=treeScore(design(s,...vals()));if(v>bs){bs=v;best=s}}
+  seed=best;history=[best];
+}
 let fontsOK=false;
-Promise.race([fontsFor(...vals()).then(()=>fontsOK=true),new Promise(r=>setTimeout(r,1500))]).then(()=>{render('anim');if(!fontsOK)fontsFor(...vals()).then(()=>render())});
+Promise.race([fontsFor(...vals()).then(()=>fontsOK=true),new Promise(r=>setTimeout(r,1500))]).then(()=>{if(firstVisit)pickTreeSeed();render('anim');if(!fontsOK)fontsFor(...vals()).then(()=>render())});
 
-window.__tree={shareCanvas,paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
+window.__tree={treeScore,shareCanvas,paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
 }
 </script>
 </body>
