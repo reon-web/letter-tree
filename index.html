@@ -739,7 +739,24 @@ async function exportAs(kind,btn){
 }
 $('png').addEventListener('click',e=>exportAs('png',e.currentTarget));
 let printing=false;
-$('share').addEventListener('click',()=>{completed('share');track('share_click',{method:'open'});share()});
+// phones: straight to the system share sheet with the postcard image; computers without file sharing: the share panel
+async function shareNow(btn){
+  completed('share');track('share_click',{method:'native'});
+  let r=shareReady&&shareReady.key===shareKey()?shareReady:null;
+  const go=async()=>{
+    try{await navigator.share({files:[r.file]});track('share_success',{method:'native'})}
+    catch(err){
+      if(err&&err.name==='AbortError')return;
+      if(err&&err.name==='NotAllowedError'){toast('이미지가 준비됐어요. 공유하기를 한 번 더 눌러 주세요');return}
+      share();
+    }
+  };
+  if(r&&canFiles(r.file))return go(); // image already made: the sheet opens inside the tap
+  if(!r&&navigator.canShare){btn.disabled=true;try{r=await readyShare()}finally{btn.disabled=false}}
+  if(r&&canFiles(r.file))return go();
+  share();
+}
+$('share').addEventListener('click',e=>shareNow(e.currentTarget));
 $('pdf').addEventListener('click',e=>{if(standalone&&!dl){if(printing)return;printing=true;completed('pdf');track('pdf_download',{format:'postcard',method:'print'});render();setTimeout(()=>{printing=false;window.print()},50)}else exportAs('pdf',e.currentTarget)});
 
 /* phones get a portrait postcard; tablets and desktops keep landscape */
