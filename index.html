@@ -622,14 +622,14 @@ function spin(){
   const svg=stage.querySelector('svg');if(svg)svg.classList.add('out');
   setTimeout(()=>{seed=s;history=[s,...history.filter(x=>x!==s)].slice(0,8);render('anim');busy=false},170);
 }
-spinBtn.addEventListener('click',spin);
+spinBtn.addEventListener('click',()=>{started('spin');spin()});
 
 const live=()=>{render();fontsFor(...vals()).then(()=>render())};
-letterEl.addEventListener('input',live);
-$('bgs').addEventListener('click',e=>{const b=e.target.closest('button[data-bg]');if(!b||b.dataset.bg===bgKey)return;bgKey=b.dataset.bg;render()});
-nameEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanName(nameEl.value);if(c!==nameEl.value)nameEl.value=c;live()});
+letterEl.addEventListener('input',()=>{started('letter');live()});
+$('bgs').addEventListener('click',e=>{const b=e.target.closest('button[data-bg]');if(!b||b.dataset.bg===bgKey)return;bgKey=b.dataset.bg;started('background');track('background_select',{background:bgKey});render()});
+nameEl.addEventListener('input',e=>{started('name');if(e.isComposing)return;const c=cleanName(nameEl.value);if(c!==nameEl.value)nameEl.value=c;live()});
 nameEl.addEventListener('compositionend',()=>{nameEl.value=cleanName(nameEl.value);live()});
-greetEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanGreet(greetEl.value);if(c!==greetEl.value)greetEl.value=c;live()});
+greetEl.addEventListener('input',e=>{started('greeting');if(e.isComposing)return;const c=cleanGreet(greetEl.value);if(c!==greetEl.value)greetEl.value=c;live()});
 greetEl.addEventListener('compositionend',()=>{greetEl.value=cleanGreet(greetEl.value);live()});
 
 
@@ -663,26 +663,51 @@ async function share(){ // open the sheet; the card image is ready before any ap
   catch(e){top.innerHTML='<div class="ph">이미지를 만들지 못했어요</div>'}
 }
 async function copyLink(){
-  try{await navigator.clipboard.writeText(SITE);toast('링크를 복사했어요');return}catch(e){}
-  const t=document.createElement('textarea');t.value=SITE;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();
-  toast(ok?'링크를 복사했어요':'복사가 막혀 있어요: '+SITE);
+  const link=utm('copy_link');
+  try{await navigator.clipboard.writeText(link);toast('링크를 복사했어요');track('copy_link');return}catch(e){}
+  const t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();
+  toast(ok?'링크를 복사했어요':'복사가 막혀 있어요: '+link);if(ok)track('copy_link');
 }
 async function sheetAct(act){
+  track('share_click',{method:act});
   const r=shareReady&&shareReady.key===shareKey()?shareReady:await readyShare();
+  const ok=m=>track('share_success',{method:m});
   if(act==='ig'||act==='more'){
-    if(canFiles(r.file)){try{await navigator.share(act==='ig'?{files:[r.file]}:{files:[r.file],title:'레터 트리',text:SH_TEXT});return}catch(err){if(err&&err.name==='AbortError')return}}
-    if(act==='more'&&navigator.share){try{await navigator.share({title:'레터 트리',text:SH_TEXT,url:SITE});return}catch(err){if(err&&err.name==='AbortError')return}}
-    await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.');
+    if(canFiles(r.file)){try{await navigator.share(act==='ig'?{files:[r.file]}:{files:[r.file],title:'레터 트리',text:SH_TEXT});ok(act==='ig'?'instagram':'share_sheet');return}catch(err){if(err&&err.name==='AbortError')return}}
+    if(act==='more'&&navigator.share){try{await navigator.share({title:'레터 트리',text:SH_TEXT,url:utm('share_sheet')});ok('share_sheet_link');return}catch(err){if(err&&err.name==='AbortError')return}}
+    const how=await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.');
+    if(how)track('image_download',{format:'story',method:how});
     if(act==='ig')toast('이미지를 저장했어요. 인스타그램에서 올려 주세요');
     return;
   }
-  if(act==='save'){await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장해 주세요.');return}
+  if(act==='save'){const how=await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장해 주세요.');if(how)track('image_download',{format:'story',method:how});return}
   if(act==='copy')return copyLink();
-  const msg=`${SH_TEXT} ${SITE}`;
+  const msg=`${SH_TEXT} ${utm(act)}`; // the app opens; whether it is sent cannot be known, so only the click is counted
   const url=act==='sms'?`sms:?&body=${encodeURIComponent(msg)}`:`https://line.me/R/share?text=${encodeURIComponent(msg)}`;
   const a=document.createElement('a');a.href=url;if(act==='line'){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);a.click();a.remove();
 }
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b){sheetAct(b.dataset.act);return}if(e.target===e.currentTarget)e.currentTarget.close()});
+
+/* ---------- analytics (GA4) ----------
+   Only actions are recorded, never the letter, the name or the greeting.
+   Live data only from the public site; ?debug=1 sends to GA4 DebugView instead. */
+const GA_ID=''; // set to the GA4 measurement ID (G-XXXXXXXXXX) to turn tracking on
+const PROD=location.hostname==='reon-web.github.io',DEBUG=/[?&]debug=1/.test(location.search);
+const evLog=[];let gaOn=false;
+if(GA_ID&&(PROD||DEBUG)){
+  const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false,...(DEBUG?{debug_mode:true}:{})});
+  gaOn=true; // page_view (with referrer, UTM, device, OS, browser) is sent by this config call, once
+}
+const onceSent=new Set();
+function track(name,p={},once){
+  if(once){if(onceSent.has(once))return;onceSent.add(once)}
+  evLog.push([name,p]);if(gaOn)gtag('event',name,{...p,orientation:W>H?'landscape':'portrait',...(DEBUG?{debug_mode:true}:{})});
+}
+const started=trigger=>track('postcard_start',{trigger},'start');
+const completed=via=>track('postcard_complete',{via},'complete'); // first output of this visit
+const utm=src=>`${SITE}?utm_source=${src}&utm_medium=share&utm_campaign=letter_tree`;
 
 /* downloads */
 let dl=null;
@@ -692,13 +717,13 @@ const dlg=$('dlg');$('dlgClose').onclick=()=>dlg.close();
 function showImage(c,note){$('dlgText').textContent=note;const im=$('dlgImg');im.hidden=!c;if(c)im.src=c.toDataURL('image/png');dlg.showModal()}
 async function deliver(blob,name,c,note){
   if(dl){
-    try{await dl.save({filename:name,data:blob});return}
-    catch(err){if(/declin|cancel|abort/i.test(String(err&&(err.code||err.message))))return}
+    try{await dl.save({filename:name,data:blob});return 'saved'}
+    catch(err){if(/declin|cancel|abort/i.test(String(err&&(err.code||err.message))))return null}
   }
   if(standalone){ // a normal website: plain browser download
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return;
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return 'saved';
   }
-  showImage(c,note);
+  showImage(c,note);return 'dialog';
 }
 async function exportAs(kind,btn){
   btn.disabled=true;const label=btn.textContent;btn.textContent='만드는 중…';
@@ -708,13 +733,14 @@ async function exportAs(kind,btn){
     paint(c.getContext('2d'),d,c.width/W);
     await paintTexture(c.getContext('2d'),c.width,c.height);
     const name=`letter-tree-postcard.${kind}`,blob=kind==='png'?await pngWithDpi(c):await pdfOf(c);
-    await deliver(blob,name,c,'이 화면에서는 파일 저장을 쓸 수 없어 이미지를 띄웠어요. 이미지를 길게 누르거나 오른쪽 클릭해 저장해 주세요.');
+    const how=await deliver(blob,name,c,'이 화면에서는 파일 저장을 쓸 수 없어 이미지를 띄웠어요. 이미지를 길게 누르거나 오른쪽 클릭해 저장해 주세요.');
+    if(how){completed(kind);track(kind==='png'?'image_download':'pdf_download',{format:'postcard',method:how})}
   }catch(e){showImage(null,'파일을 만들지 못했어요. 이미지 저장으로 다시 시도해 주세요.')}finally{btn.disabled=false;btn.textContent=label}
 }
 $('png').addEventListener('click',e=>exportAs('png',e.currentTarget));
 let printing=false;
-$('share').addEventListener('click',()=>share());
-$('pdf').addEventListener('click',e=>{if(standalone&&!dl){if(printing)return;printing=true;render();setTimeout(()=>{printing=false;window.print()},50)}else exportAs('pdf',e.currentTarget)});
+$('share').addEventListener('click',()=>{completed('share');track('share_click',{method:'open'});share()});
+$('pdf').addEventListener('click',e=>{if(standalone&&!dl){if(printing)return;printing=true;completed('pdf');track('pdf_download',{format:'postcard',method:'print'});render();setTimeout(()=>{printing=false;window.print()},50)}else exportAs('pdf',e.currentTarget)});
 
 /* phones get a portrait postcard; tablets and desktops keep landscape */
 const mq=window.matchMedia('(max-width: 600px)');
@@ -745,7 +771,7 @@ function pickTreeSeed(){
 let fontsOK=false;
 Promise.race([fontsFor(...vals()).then(()=>fontsOK=true),new Promise(r=>setTimeout(r,1500))]).then(()=>{if(firstVisit)pickTreeSeed();render('anim');if(!fontsOK)fontsFor(...vals()).then(()=>render())});
 
-window.__tree={treeScore,shareCanvas,paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
+window.__tree={evLog,treeScore,shareCanvas,paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
 }
 </script>
 </body>

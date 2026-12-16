@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>레터 트리 통계</title>
+<style>
+body{margin:0;background:#F2F4F6;color:#191F28;font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:560px;margin:0 auto;padding:48px 24px}
+h1{font-size:24px;margin:0 0 8px}
+p{color:#4E5968;margin:0 0 16px}
+a.btn{display:block;text-align:center;background:#2F6F3E;color:#fff;text-decoration:none;font-weight:600;border-radius:14px;padding:16px}
+.card{background:#fff;border-radius:16px;padding:20px;margin-top:24px}
+small{color:#8B95A1}
+</style>
+</head>
+<body>
+<main>
+  <h1>레터 트리 통계</h1>
+  <p>통계는 Google 계정 권한이 있는 사람만 볼 수 있는 Looker Studio 리포트에 있어요. 이 페이지에는 데이터가 없어요.</p>
+  <div id="go"></div>
+  <div class="card"><small>이 페이지 주소는 누구나 열 수 있지만, 리포트는 공유를 허용한 Google 계정으로 로그인해야만 열려요.</small></div>
+</main>
+<script>
+{
+  const REPORT_URL=''; // the Looker Studio report link, e.g. https://lookerstudio.google.com/reporting/XXXX
+  const go=document.getElementById('go');
+  if(/^https:\/\/lookerstudio\.google\.com\//.test(REPORT_URL)){
+    go.innerHTML='<a class="btn" id="open">통계 리포트 열기</a>';document.getElementById('open').href=REPORT_URL;
+    location.replace(REPORT_URL);
+  }else go.innerHTML='<p><b>아직 리포트가 연결되지 않았어요.</b> 리포트 링크가 정해지면 이 페이지에서 바로 이동해요.</p>';
+}
+</script>
+</body>
+</html>
