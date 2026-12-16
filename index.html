@@ -92,7 +92,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   </style>
   <section class="preview" aria-label="엽서 미리보기">
     <div class="stage"><div id="stage"></div><div class="tex" id="tex" aria-hidden="true"></div></div>
-    <p class="spec" id="spec">148 × 100 mm · 이미지 300 DPI · 인쇄용 PDF 600 DPI</p>
     <style id="pagesize">@page{size:148mm 100mm;margin:0}</style>
     <div class="actions">
       <button class="btn pri" id="spin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>다시 돌리기</button>
@@ -789,7 +788,6 @@ function applyOrient(){
   const p=mq.matches;W=p?1000:1480;H=p?1480:1000;
   const ds=document.documentElement.style;ds.setProperty('--ar',W/H);ds.setProperty('--pw',p?'100mm':'148mm');ds.setProperty('--ph',p?'148mm':'100mm');
   $('pagesize').textContent=`@page{size:${p?'100mm 148mm':'148mm 100mm'};margin:0}`;
-  $('spec').textContent=`${p?'100 × 148':'148 × 100'} mm · 이미지 300 DPI · 인쇄용 PDF 600 DPI`;
   $('tex').innerHTML=texSVG('ptx');shareReady=null;
 }
 applyOrient();
