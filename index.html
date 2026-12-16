@@ -639,10 +639,11 @@ async function shareCanvas(){
   await fontsFor(...vals());
   const d=design(seed,...vals()),c=document.createElement('canvas');c.width=SH_W;c.height=SH_H;
   const ctx=c.getContext('2d'),cw=SH_W-2*96,k=cw/W,ch=H*k,ox=96,oy=Math.round((SH_H-ch)/2);
-  ctx.fillStyle=bgOf(d).bg();ctx.fillRect(0,0,SH_W,SH_H);
+  ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,SH_W,SH_H); // plain white around the card
   ctx.save();ctx.shadowColor='rgba(60,20,30,.16)';ctx.shadowBlur=48;ctx.shadowOffsetY=18;ctx.fillRect(ox,oy,cw,ch);ctx.restore();
   ctx.save();paint(ctx,d,k,ox,oy);ctx.restore();ctx.setTransform(1,0,0,1,0,0);
-  await paintTexture(ctx,SH_W,SH_H,k);
+  ctx.save();ctx.beginPath();ctx.rect(ox,oy,cw,ch);ctx.clip(); // paper texture on the card only
+  await paintTexture(ctx,SH_W,SH_H,k);ctx.restore();
   return c;
 }
 let shareReady=null,shareT;
