@@ -44,7 +44,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
 <div class="wrap">
 <header>
   <h1>레터 트리</h1>
-  <p>편지를 적으면 크리스마스 트리 엽서가 만들어져요.</p>
+  <p>편지와 이름을 적으면 크리스마스 트리 엽서가 만들어져요.</p>
 </header>
 <main>
   <style>
@@ -126,9 +126,9 @@ Merry X-Mas</textarea></div>
       <p class="help"><span>짧을수록 나무는 홀쭉하고 기둥은 길어져요.</span><span id="count">0/200</span></p>
     </div>
     <div class="f">
-      <span class="lab">보내는 사람</span>
-      <p class="fixed">reon</p>
-      <p class="help"><span>구슬에는 R·E·O·N이, 엽서 아래에는 <b>From. reon</b>이 들어가요.</span></p>
+      <label for="name">보내는 사람 (영문)</label>
+      <div class="box"><input id="name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="reon" value="reon"></div>
+      <p class="help"><span>영문 5자까지, 구슬과 엽서 아래 <b>From.</b>에 함께 들어가요.</span><span id="ncount">4/5</span></p>
     </div>
     <div class="f">
       <span class="lab" id="greetLab">인사말</span>
@@ -516,24 +516,24 @@ async function pdfOf(c){
 
 /* ---------- UI ---------- */
 const $=id=>document.getElementById(id);
-const stage=$('stage'),letterEl=$('letter'),SENDER='reon',count=$('count'),spinBtn=$('spin'),hist=$('hist'),printBox=$('print'),greetEl=$('greet'),gcount=$('gcount');
+const stage=$('stage'),letterEl=$('letter'),nameEl=$('name'),count=$('count'),spinBtn=$('spin'),hist=$('hist'),printBox=$('print'),greetEl=$('greet'),gcount=$('gcount');
 {const t=$('tex');t.style.setProperty('--tex',TEX_OP);t.innerHTML=texSVG('ptx')}
 const newSeed=()=>(crypto.getRandomValues(new Uint32Array(1))[0]||1)>>>0;
 let seed,history=[],busy=false,bgKey='pink';
-try{const s=JSON.parse(localStorage.getItem('letter-tree-v2')||'null');if(s){letterEl.value=String(s.letter||'').slice(0,MAXL);if(BGS[s.bg])bgKey=s.bg;if(typeof s.greet==='string')greetEl.value=s.greet.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();seed=s.seed>>>0;history=(s.history||[]).slice(0,8)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('letter-tree-v2')||'null');if(s){letterEl.value=String(s.letter||'').slice(0,MAXL);if(typeof s.name==='string')nameEl.value=s.name.replace(/[^A-Za-z]/g,'').slice(0,5);if(BGS[s.bg])bgKey=s.bg;if(typeof s.greet==='string')greetEl.value=s.greet.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();seed=s.seed>>>0;history=(s.history||[]).slice(0,8)}}catch(e){}
 if(!seed)seed=newSeed();
 if(!history.includes(seed))history.unshift(seed);
 const cleanGreet=v=>v.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();
-const cleanName=v=>v.toUpperCase().replace(/[^A-Z \-']/g,'').slice(0,MAXN);
-const vals=()=>[letterEl.value,SENDER,cleanGreet(greetEl.value)||'x',bgKey];
-const save=()=>{try{localStorage.setItem('letter-tree-v2',JSON.stringify({letter:letterEl.value,greet:greetEl.value,bg:bgKey,seed,history}))}catch(e){}};
+const cleanName=v=>v.replace(/[^A-Za-z]/g,'').slice(0,5);
+const vals=()=>[letterEl.value,cleanName(nameEl.value),cleanGreet(greetEl.value)||'x',bgKey];
+const save=()=>{try{localStorage.setItem('letter-tree-v2',JSON.stringify({letter:letterEl.value,name:nameEl.value,greet:greetEl.value,bg:bgKey,seed,history}))}catch(e){}};
 
 let histT;
 function render(cls=''){
   const d=design(seed,...vals());
   stage.innerHTML=toSVG(d,cls);
   printBox.innerHTML=toSVG(d,'',true);
-  gcount.textContent=`${greetEl.value.length}/5`;
+  gcount.textContent=`${greetEl.value.length}/5`;$('ncount').textContent=`${nameEl.value.length}/5`;
   stage.parentNode.style.background=bgOf(d).bg();
   for(const b of document.querySelectorAll('#bgs button'))b.setAttribute('aria-checked',b.dataset.bg===bgKey);
   const n=letterEl.value.length;count.textContent=`${n}/${MAXL}`;count.classList.toggle('full',n>=MAXL);
@@ -559,6 +559,8 @@ spinBtn.addEventListener('click',spin);
 const live=()=>{render();fontsFor(...vals()).then(()=>render())};
 letterEl.addEventListener('input',live);
 $('bgs').addEventListener('click',e=>{const b=e.target.closest('button[data-bg]');if(!b||b.dataset.bg===bgKey)return;bgKey=b.dataset.bg;render()});
+nameEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanName(nameEl.value);if(c!==nameEl.value)nameEl.value=c;live()});
+nameEl.addEventListener('compositionend',()=>{nameEl.value=cleanName(nameEl.value);live()});
 greetEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanGreet(greetEl.value);if(c!==greetEl.value)greetEl.value=c;live()});
 greetEl.addEventListener('compositionend',()=>{greetEl.value=cleanGreet(greetEl.value);live()});
 
