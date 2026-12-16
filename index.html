@@ -72,10 +72,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   .btn svg{width:20px;height:20px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
   .btn.go svg{transform:rotate(360deg)}
   @media(max-width:900px){
-    .actions{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card);grid-template-columns:repeat(2,minmax(0,1fr))}
-    .btn.pri{grid-column:auto}.btn{min-height:48px;font-size:15px}
+    .actions{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card);grid-template-columns:repeat(3,minmax(0,1fr))}
+    .btn.pri{grid-column:1/-1;min-height:52px}.btn{min-height:48px;font-size:15px}
     #png,#pdf{display:none}#saveMenu{display:flex}
-    #share{order:-4;background:var(--pri);color:#fff}#copy{order:-3}#spin{order:-2;background:var(--sec);color:var(--sec-t)}#saveMenu{order:-1}
     body.kb .actions{display:none}
     .wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
     .wrap{padding-bottom:180px}
@@ -99,9 +98,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
       <button class="btn pri" id="spin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>다시 돌리기</button>
       <button class="btn sec" id="png" type="button">이미지 저장</button>
       <button class="btn sec" id="pdf" type="button">인쇄하기</button>
-      <button class="btn sec" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>이미지로 공유</button>
-      <button class="btn sec" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>링크 복사</button>
-      <button class="btn sec" id="saveMenu" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>저장 · 인쇄</button>
+      <button class="btn sec" id="share" type="button">이미지로 공유</button>
+      <button class="btn sec" id="copy" type="button">링크 복사</button>
+      <button class="btn sec" id="saveMenu" type="button" aria-haspopup="dialog">저장 · 인쇄</button>
     </div>
   </section>
 
