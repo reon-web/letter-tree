@@ -8,6 +8,7 @@
 <meta name="description" content="편지를 쓰면 크리스마스 트리 엽서가 만들어지는 레터 트리. 148×100mm로 저장하고 인쇄할 수 있어요.">
 <meta property="og:title" content="레터 트리 — 크리스마스 엽서">
 <meta property="og:description" content="편지를 쓰면 문장이 초록 종이 조각으로 쌓여 크리스마스 트리가 돼요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23F393B9%27/%3E%3Crect x=%2711%27 y=%276%27 width=%2710%27 height=%275%27 fill=%27%232F6F3E%27/%3E%3Crect x=%278%27 y=%2712%27 width=%2716%27 height=%275%27 fill=%27%232F6F3E%27/%3E%3Crect x=%275%27 y=%2718%27 width=%2722%27 height=%275%27 fill=%27%232F6F3E%27/%3E%3Crect x=%2714%27 y=%2723%27 width=%274%27 height=%275%27 fill=%27%237A4A2B%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://cdn.jsdelivr.net/npm/@noonnu/gmarket-sans-medium@0.1.0/index.css" rel="stylesheet">
@@ -19,9 +20,12 @@
   --c-pink:#F393B9;--c-green:#2F6F3E;--c-white:#FFFBF2;--c-red:#D63A2C;--c-brown:#7A4A2B;--c-star:#F8E9A6;--c-bg-white:#FFFFFF;--c-bg-ivory:#F5EEDF;--c-star-deep:#EFC85A;--c-ink:#1F3A27;
   /* screen UI */
   color-scheme:light dark;
-  --bg:light-dark(#F2F4F6,#101013);--card:light-dark(#FFFFFF,#1C1C21);--field:light-dark(#F2F4F6,#2A2A31);--field-h:light-dark(#E8EBEE,#33333B);
-  --t1:light-dark(#191F28,#F2F4F6);--t2:light-dark(#4E5968,#B0B8C1);--t3:light-dark(#8B95A1,#7E8590);
-  --pri:#2F6F3E;--pri-h:#265C33;--sec:light-dark(#E8EBEE,#2A2A31);--sec-h:light-dark(#DDE1E5,#33333B);--sec-t:var(--t1)}
+  
+  
+  --pri:#2F6F3E;--pri-h:#265C33;--sec-t:var(--t1)}
+:root{--bg:#F2F4F6;--card:#FFFFFF;--field:#F2F4F6;--field-h:#E8EBEE;--t1:#191F28;--t2:#4E5968;--t3:#8B95A1;--sec:#E8EBEE;--sec-h:#DDE1E5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101013;--card:#1C1C21;--field:#2A2A31;--field-h:#33333B;--t1:#F2F4F6;--t2:#B0B8C1;--t3:#7E8590;--sec:#2A2A31;--sec-h:#33333B}}
+:root[data-theme=dark]{--bg:#101013;--card:#1C1C21;--field:#2A2A31;--field-h:#33333B;--t1:#F2F4F6;--t2:#B0B8C1;--t3:#7E8590;--sec:#2A2A31;--sec-h:#33333B}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--t1);font:16px/1.5 Pretendard,"Pretendard Variable",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
@@ -56,7 +60,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   .tex{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:var(--tex)}
   .tex svg{width:100%;height:100%}
   .spec{margin:12px 2px 0;font-size:13px;color:var(--t3)}
-  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+  .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
   .btn{min-height:56px;border-radius:16px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s}
   .btn:active{transform:scale(.98)}
   .btn.pri{grid-column:1/-1;background:var(--pri);color:#fff}
@@ -67,8 +71,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   .btn svg{width:20px;height:20px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
   .btn.go svg{transform:rotate(360deg)}
   @media(max-width:900px){
-    .actions{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card);grid-template-columns:1.4fr 1fr 1fr}
-    .btn.pri{grid-column:auto}.btn{min-height:52px;font-size:15px}
+    .actions{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card);grid-template-columns:repeat(2,minmax(0,1fr))}
+    .btn.pri{grid-column:auto;order:-2}#share{order:-1}.btn{min-height:48px;font-size:15px}
+    .wrap{padding-bottom:180px}
   }
   .anim .b{animation:stack .5s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i)*75ms)}
   @keyframes stack{from{transform:translateY(-70px);opacity:0}}
@@ -88,6 +93,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
       <button class="btn pri" id="spin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>다시 돌리기</button>
       <button class="btn sec" id="png" type="button">이미지 저장</button>
       <button class="btn sec" id="pdf" type="button">인쇄하기</button>
+      <button class="btn sec" id="share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>공유하기</button>
     </div>
   </section>
 
@@ -98,7 +104,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   .box:focus-within{background:var(--field-h)}
   textarea,input{width:100%;border:0;background:transparent;color:var(--t1);font:inherit;font-size:17px;padding:16px;outline:0}
   textarea{min-height:156px;resize:vertical;line-height:1.6}
-  .box:has(textarea){display:block}
+  .box.area{display:block}
   .help{display:flex;justify-content:space-between;gap:12px;margin:8px 4px 0;font-size:13px;color:var(--t3)}
   .help b{font-weight:600;color:var(--t2)}
   .fixed{margin:0 4px;font-size:17px;font-weight:600;color:var(--t1)}
@@ -118,7 +124,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   <div class="panel">
     <div class="f">
       <label for="letter">편지</label>
-      <div class="box"><textarea id="letter" maxlength="200" spellcheck="false" placeholder="전하고 싶은 말을 적어 주세요">2026 X-MAS
+      <div class="box area"><textarea id="letter" maxlength="200" spellcheck="false" placeholder="전하고 싶은 말을 적어 주세요">2026 X-MAS
 올 한 해가 모두에게 즐겁고 따뜻한 기억으로 남았기를 바랍니다.
 사랑하는 사람과 마주 앉아 도란도란 이야기를 나누는 평범한 시간들이 어쩌면 당연한 일만은 아닐지도 모르겠습니다.
 더 깊이, 더 많이 사랑합시다.
@@ -361,7 +367,12 @@ function placeBaubles(L,name,seed){
   return [];
 }
 
+const memo=new Map();
 function design(seed,letter,name,greet,bg='pink'){
+  const key=[seed,letter,name,greet,bg].join('\u0001');if(memo.has(key))return memo.get(key);
+  const out=designRaw(seed,letter,name,greet,bg);memo.set(key,out);if(memo.size>40)memo.delete(memo.keys().next().value);return out;
+}
+function designRaw(seed,letter,name,greet,bg){
   const L=layoutLetter(letter,seed);
   L.orn=placeBaubles(L,name,seed);
   // centre the whole composition (star, strips, baubles, trunk) on the card
@@ -418,10 +429,10 @@ function ornPaint(ctx,b){
 
 /* ---------- matte art-paper texture (same filter for screen, PNG and print) ---------- */
 const TEX_OP=.3;
-const texFilter=id=>`<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="11" result="g"/><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="3" seed="4" result="f"/><feComposite in="g" in2="f" operator="arithmetic" k2="0.86" k3="0.14"/><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1"/><feComponentTransfer><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer></filter>`;
-const texSVG=(id,w,h)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"${w?` width="${w}" height="${h}"`:''} preserveAspectRatio="none">${texFilter(id)}<rect width="${W}" height="${H}" filter="url(#${id})"/></svg>`;
-async function paintTexture(ctx,w,h){
-  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(texSVG('t',w,h));
+const texFilter=(id,vw=W,vh=H)=>`<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${vw}" height="${vh}" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="11" result="g"/><feTurbulence type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="3" seed="4" result="f"/><feComposite in="g" in2="f" operator="arithmetic" k2="0.86" k3="0.14"/><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1"/><feComponentTransfer><feFuncR type="linear" slope="1.9" intercept="-0.45"/><feFuncG type="linear" slope="1.9" intercept="-0.45"/><feFuncB type="linear" slope="1.9" intercept="-0.45"/></feComponentTransfer></filter>`;
+const texSVG=(id,w,h,vw=W,vh=H)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f1(vw)} ${f1(vh)}"${w?` width="${w}" height="${h}"`:''} preserveAspectRatio="none">${texFilter(id,f1(vw),f1(vh))}<rect width="${f1(vw)}" height="${f1(vh)}" filter="url(#${id})"/></svg>`;
+async function paintTexture(ctx,w,h,k){ // k: px per card unit, keeps the grain the same size as on the card
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(k?texSVG('t',w,h,w/k,h/k):texSVG('t',w,h));
   try{await img.decode()}catch(e){return}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=TEX_OP;ctx.drawImage(img,0,0,w,h);ctx.restore();
 }
@@ -455,8 +466,8 @@ function toSVG(d,cls='',tex=false){
 }
 
 /* ---------- canvas renderer (PNG / PDF) ---------- */
-function paint(ctx,d,k){
-  ctx.setTransform(k,0,0,k,0,0);
+function paint(ctx,d,k,ox=0,oy=0){
+  ctx.setTransform(k,0,0,k,ox,oy);ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
   ctx.fillStyle=bgOf(d).bg();ctx.fillRect(0,0,W,H);
   ctx.fillStyle=C.ink;ctx.font=`24px ${TF}`;ctx.textBaseline='alphabetic';
   if('letterSpacing'in ctx)ctx.letterSpacing='1px';
@@ -496,6 +507,7 @@ async function pngWithDpi(c){
   return new Blob([out],{type:'image/png'});
 }
 async function pdfOf(c){
+  if(typeof CompressionStream==='undefined')return pdfJpeg(c);
   // lossless: raw RGB, Flate-compressed (zlib) for the PDF image stream
   const {data}=c.getContext('2d').getImageData(0,0,c.width,c.height),rgb=new Uint8Array(c.width*c.height*3);
   for(let i=0,j=0;i<data.length;i+=4,j+=3){rgb[j]=data[i];rgb[j+1]=data[i+1];rgb[j+2]=data[i+2]}
@@ -509,6 +521,20 @@ async function pdfOf(c){
   obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
   obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
   offs[4]=len;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${img.length} >>\nstream\n`);add(img);add('\nendstream\nendobj\n');
+  obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const x=len;add(`xref\n0 6\n0000000000 65535 f \n${[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+async function pdfJpeg(c){
+  const jpg=new Uint8Array(await(await blobOf(c,'image/jpeg',.97)).arrayBuffer());
+  const wPt=(148/25.4*72).toFixed(2),hPt=(100/25.4*72).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const content=`q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q`;
+  add('%PDF-1.4\n');const obj=(n,body)=>{offs[n]=len;add(`${n} 0 obj\n${body}\nendobj\n`)};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4]=len;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);add(jpg);add('\nendstream\nendobj\n');
   obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
   const x=len;add(`xref\n0 6\n0000000000 65535 f \n${[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'});
@@ -538,12 +564,16 @@ function render(cls=''){
   for(const b of document.querySelectorAll('#bgs button'))b.setAttribute('aria-checked',b.dataset.bg===bgKey);
   const n=letterEl.value.length;count.textContent=`${n}/${MAXL}`;count.classList.toggle('full',n>=MAXL);
   clearTimeout(histT);histT=setTimeout(drawHistory,cls?0:350);
+  if(typeof prepareShare==='function')prepareShare();
   save();
 }
+let histJob=0;
 function drawHistory(){
-  const v=vals(),cells=history.map(s=>`<button type="button" data-s="${s}" aria-current="${s===seed}" aria-label="이전 결과 ${history.indexOf(s)+1} 다시 보기">${toSVG(design(s,...v))}</button>`);
-  while(cells.length<8)cells.push('<div class="empty"></div>');
-  hist.innerHTML=cells.join('');
+  const v=vals(),job=++histJob;
+  hist.innerHTML=history.map((s,i)=>`<button type="button" data-s="${s}" aria-current="${s===seed}" aria-label="이전 결과 ${i+1} 다시 보기"></button>`).join('');
+  const btns=[...hist.children];let i=0;
+  const step=()=>{if(job!==histJob||i>=btns.length)return;btns[i].innerHTML=toSVG(design(history[i],...v));i++;setTimeout(step,16)};
+  setTimeout(step,16);
 }
 hist.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||busy)return;seed=+b.dataset.s;render('anim')});
 
@@ -565,12 +595,55 @@ greetEl.addEventListener('input',e=>{if(e.isComposing)return;const c=cleanGreet(
 greetEl.addEventListener('compositionend',()=>{greetEl.value=cleanGreet(greetEl.value);live()});
 
 
+/* Instagram story card: the postcard, whole and undistorted, centred on a 1080x1920 card in its own colour */
+const SH_W=1080,SH_H=1920;
+async function shareCanvas(){
+  await fontsFor(...vals());
+  const d=design(seed,...vals()),c=document.createElement('canvas');c.width=SH_W;c.height=SH_H;
+  const ctx=c.getContext('2d'),cw=SH_W-2*96,k=cw/W,ch=H*k,ox=96,oy=Math.round((SH_H-ch)/2);
+  ctx.fillStyle=bgOf(d).bg();ctx.fillRect(0,0,SH_W,SH_H);
+  ctx.save();ctx.shadowColor='rgba(60,20,30,.16)';ctx.shadowBlur=48;ctx.shadowOffsetY=18;ctx.fillRect(ox,oy,cw,ch);ctx.restore();
+  ctx.save();paint(ctx,d,k,ox,oy);ctx.restore();ctx.setTransform(1,0,0,1,0,0);
+  await paintTexture(ctx,SH_W,SH_H,k);
+  return c;
+}
+let shareReady=null,shareT;
+const shareKey=()=>[seed,...vals()].join('\u0001');
+function prepareShare(){clearTimeout(shareT);shareT=setTimeout(async()=>{const key=shareKey();try{const c=await shareCanvas();const blob=await blobOf(c,'image/png');if(key===shareKey())shareReady={key,c,file:new File([blob],'letter-tree-story.png',{type:'image/png'})}}catch(e){}},700)}
+async function share(btn){
+  let r=shareReady&&shareReady.key===shareKey()?shareReady:null;
+  const canFiles=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}))}catch(e){return false}};
+  if(r&&canFiles(r.file)){ // ready: call the share sheet straight from the tap
+    try{await navigator.share({files:[r.file]});return}
+    catch(err){if(err&&err.name==='AbortError')return}
+  }
+  btn.disabled=true;const label=btn.textContent;btn.textContent='만드는 중…';
+  try{
+    if(!r){const c=await shareCanvas();const blob=await blobOf(c,'image/png');r=shareReady={key:shareKey(),c,file:new File([blob],'letter-tree-story.png',{type:'image/png'})}}
+    if(canFiles(r.file)){
+      try{await navigator.share({files:[r.file]});return}
+      catch(err){if(err&&err.name==='AbortError')return}
+    }
+    await deliver(r.file,'letter-tree-story.png',r.c,'공유 시트를 열 수 없어 이미지를 띄웠어요. 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.');
+  }finally{btn.disabled=false;btn.textContent=label}
+}
+
 /* downloads */
 let dl=null;
 const standalone=(()=>{try{return window.self===window.top&&!window.claude}catch(e){return false}})();
 (async()=>{try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){dl=null}})();
 const dlg=$('dlg');$('dlgClose').onclick=()=>dlg.close();
-function showImage(c,note){$('dlgText').textContent=note;$('dlgImg').src=c.toDataURL('image/png');dlg.showModal()}
+function showImage(c,note){$('dlgText').textContent=note;const im=$('dlgImg');im.hidden=!c;if(c)im.src=c.toDataURL('image/png');dlg.showModal()}
+async function deliver(blob,name,c,note){
+  if(dl){
+    try{await dl.save({filename:name,data:blob});return}
+    catch(err){if(/declin|cancel|abort/i.test(String(err&&(err.code||err.message))))return}
+  }
+  if(standalone){ // a normal website: plain browser download
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return;
+  }
+  showImage(c,note);
+}
 async function exportAs(kind,btn){
   btn.disabled=true;const label=btn.textContent;btn.textContent='만드는 중…';
   try{
@@ -579,22 +652,18 @@ async function exportAs(kind,btn){
     paint(c.getContext('2d'),d,c.width/W);
     await paintTexture(c.getContext('2d'),c.width,c.height);
     const name=`letter-tree-postcard.${kind}`,blob=kind==='png'?await pngWithDpi(c):await pdfOf(c);
-    if(dl){
-      try{await dl.save({filename:name,data:blob})}
-      catch(err){if(!/declin|cancel|abort/i.test(String(err&&(err.code||err.message))))showImage(c,'저장이 막혀 있어 이미지를 띄웠습니다. 이미지를 길게 누르거나 오른쪽 클릭해 저장하세요.')}
-    }else if(standalone){ // hosted as a normal website: plain browser download
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    }else showImage(c,'이 화면에서는 파일 저장을 쓸 수 없어 이미지를 띄웠습니다. 이미지를 길게 누르거나 오른쪽 클릭해 저장한 뒤 148 × 100 mm로 인쇄하세요.');
-  }finally{btn.disabled=false;btn.textContent=label}
+    await deliver(blob,name,c,'이 화면에서는 파일 저장을 쓸 수 없어 이미지를 띄웠어요. 이미지를 길게 누르거나 오른쪽 클릭해 저장해 주세요.');
+  }catch(e){showImage(null,'파일을 만들지 못했어요. 이미지 저장으로 다시 시도해 주세요.')}finally{btn.disabled=false;btn.textContent=label}
 }
 $('png').addEventListener('click',e=>exportAs('png',e.currentTarget));
 let printing=false;
+$('share').addEventListener('click',e=>share(e.currentTarget));
 $('pdf').addEventListener('click',e=>{if(standalone&&!dl){if(printing)return;printing=true;render();setTimeout(()=>{printing=false;window.print()},50)}else exportAs('pdf',e.currentTarget)});
 
 let fontsOK=false;
 Promise.race([fontsFor(...vals()).then(()=>fontsOK=true),new Promise(r=>setTimeout(r,1500))]).then(()=>{render('anim');if(!fontsOK)fontsFor(...vals()).then(()=>render())});
 
-window.__tree={paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
+window.__tree={shareCanvas,paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
 }
 </script>
 </body>
