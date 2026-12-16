@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>레터 트리 — 크리스마스 엽서</title>
 <meta name="claude:search" content="A Christmas postcard maker where your letter becomes green paper strips stacked at playful tilts into a tree, topped with a yellow star, with five red baubles holding your English name and a From line. Pick a pink, white or ivory card, spin to reroll the layout, then save a 300 DPI PNG or print at 148 x 100 mm. Hand-pasted paper collage look.">
 <meta name="description" content="편지를 쓰면 크리스마스 트리 엽서가 만들어지는 레터 트리. 148×100mm로 저장하고 인쇄할 수 있어요.">
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #print{display:none}
-@media print{@page{size:148mm 100mm;margin:0}html,body{background:#fff;margin:0}body>*:not(#print){display:none!important}#print{display:block;width:148mm;height:100mm;overflow:hidden}#print svg{display:block;width:148mm;height:100mm}}
+@media print{html,body{background:#fff;margin:0}body>*:not(#print){display:none!important}#print{display:block;width:var(--pw);height:var(--ph);overflow:hidden}#print svg{display:block;width:var(--pw);height:var(--ph)}}
 </style>
 </head>
 <body>
@@ -54,7 +54,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   <style>
   .preview{position:sticky;top:24px}
   @media(max-width:900px){.preview{position:static}}
-  .stage{position:relative;aspect-ratio:148/100;background:var(--c-pink);border-radius:12px;overflow:hidden}
+  .stage{position:relative;aspect-ratio:var(--ar);background:var(--c-pink);border-radius:12px;overflow:hidden}
   #stage{height:100%}
   .stage svg{display:block;width:100%;height:100%}
   .tex{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:var(--tex)}
@@ -73,6 +73,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   @media(max-width:900px){
     .actions{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card);grid-template-columns:repeat(2,minmax(0,1fr))}
     .btn.pri{grid-column:auto;order:-2}#share{order:-1}.btn{min-height:48px;font-size:15px}
+    body.kb .actions{display:none}
+    .wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
     .wrap{padding-bottom:180px}
   }
   .anim .b{animation:stack .5s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i)*75ms)}
@@ -88,7 +90,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   </style>
   <section class="preview" aria-label="엽서 미리보기">
     <div class="stage"><div id="stage"></div><div class="tex" id="tex" aria-hidden="true"></div></div>
-    <p class="spec">148 × 100 mm · 이미지 300 DPI · 인쇄용 PDF 600 DPI</p>
+    <p class="spec" id="spec">148 × 100 mm · 이미지 300 DPI · 인쇄용 PDF 600 DPI</p>
+    <style id="pagesize">@page{size:148mm 100mm;margin:0}</style>
     <div class="actions">
       <button class="btn pri" id="spin" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>다시 돌리기</button>
       <button class="btn sec" id="png" type="button">이미지 저장</button>
@@ -113,11 +116,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
   #greet{padding:16px 1px;width:auto;field-sizing:content;min-width:1.5ch;max-width:7ch;flex:0 0 auto;color:var(--pri);font-weight:700;text-decoration:underline dotted 2px;text-underline-offset:6px}
   #greet::placeholder{color:var(--pri);opacity:.5}
   .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--field);border-radius:14px}
-  .seg button{min-height:44px;border-radius:10px;font-size:15px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:8px}
+  .seg button{min-height:48px;border-radius:10px;font-size:15px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:8px}
   .seg button[aria-checked=true]{background:var(--card);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .seg i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
   .hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-  .hist button{flex:0 0 76px;aspect-ratio:148/100;padding:0;border-radius:8px;overflow:hidden;background:var(--c-pink);outline-offset:2px}
+  .hist button{flex:0 0 76px;aspect-ratio:var(--ar);padding:0;border-radius:8px;overflow:hidden;background:var(--c-pink);outline-offset:2px}
   .hist button[aria-current=true]{outline:2px solid var(--pri)}
   .hist svg{display:block;width:100%;height:100%}
   </style>
@@ -170,7 +173,9 @@ dialog button{width:100%;min-height:52px;border-radius:14px;background:var(--pri
 <script>
 {
 /* ---------- constants ---------- */
-const W=1480,H=1000,PX_W=1748,PX_H=1181,MAXL=200,MAXN=20;
+let W=1480,H=1000; // landscape 148x100 mm; phones switch to portrait 100x148 mm
+const MAXL=200,MAXN=20;
+const pxSize=()=>W>H?[1748,1181]:[1181,1748];
 const LF="GmarketSansMedium, 'IBM Plex Sans KR', 'Noto Sans KR', sans-serif";
 const OF="Jua, sans-serif";
 const TF="'Special Elite', monospace";
@@ -269,7 +274,7 @@ function starPts(s){const o=[];for(let i=0;i<16;i++){const a=(s.rot-90+i*22.5)*M
 
 function layoutLetter(text,seed){
   const r=rng(seed);
-  const P={wBot:U(r,900,1240),wTopF:U(r,.22,.4),r0:U(r,.5,.62),r1:U(r,.72,.86),tw:U(r,40,66),T:U(r,720,830),fewH:U(r,.58,.7),fewW:U(r,.3,.4),star:U(r,46,62),starRot:U(r,-12,12),starIn:U(r,.4,.48)};
+  const P={wBot:U(r,900,1240)*W/1480,wTopF:U(r,.22,.4),r0:U(r,.5,.62),r1:U(r,.72,.86),tw:U(r,40,66),T:U(r,.72,.83)*H,fewH:U(r,.58,.7),fewW:U(r,.3,.4),star:U(r,46,62),starRot:U(r,-12,12),starIn:U(r,.4,.48)};
   const toks=tokens(text),maxW=W-120,maxH=H-112;
   let blocks=[],fs=34;
   if(toks.length){
@@ -369,7 +374,7 @@ function placeBaubles(L,name,seed){
 
 const memo=new Map();
 function design(seed,letter,name,greet,bg='pink'){
-  const key=[seed,letter,name,greet,bg].join('\u0001');if(memo.has(key))return memo.get(key);
+  const key=[W,seed,letter,name,greet,bg].join('\u0001');if(memo.has(key))return memo.get(key);
   const out=designRaw(seed,letter,name,greet,bg);memo.set(key,out);if(memo.size>40)memo.delete(memo.keys().next().value);return out;
 }
 function designRaw(seed,letter,name,greet,bg){
@@ -440,7 +445,7 @@ const SCALE=.945;
 const BGS={pink:{bg:()=>C.pink,star:()=>C.star,label:'핑크'},white:{bg:()=>C['bg-white'],star:()=>C['star-deep'],label:'화이트'},ivory:{bg:()=>C['bg-ivory'],star:()=>C['star-deep'],label:'아이보리'}};
 const bgOf=d=>BGS[d.bg]||BGS.pink; // whole tree at 90%, about the card centre
 let uidN=0;
-const corner=d=>[{t:`merry ${d.greet||'x'}-mas`,x:72,y:104,a:'start'},...(d.from?[{t:'From. '+d.from,x:1408,y:952,a:'end'}]:[])];
+const corner=d=>[{t:`merry ${d.greet||'x'}-mas`,x:72,y:104,a:'start'},...(d.from?[{t:'From. '+d.from,x:W-72,y:H-48,a:'end'}]:[])];
 
 /* ---------- SVG renderer ---------- */
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -512,7 +517,7 @@ async function pdfOf(c){
   const {data}=c.getContext('2d').getImageData(0,0,c.width,c.height),rgb=new Uint8Array(c.width*c.height*3);
   for(let i=0,j=0;i<data.length;i+=4,j+=3){rgb[j]=data[i];rgb[j+1]=data[i+1];rgb[j+2]=data[i+2]}
   const img=new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
-  const wPt=(148/25.4*72).toFixed(2),hPt=(100/25.4*72).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const [mw,mh]=c.width>c.height?[148,100]:[100,148],wPt=(mw/25.4*72).toFixed(2),hPt=(mh/25.4*72).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
   const content=`q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q`;
   add('%PDF-1.4\n');
@@ -528,7 +533,7 @@ async function pdfOf(c){
 
 async function pdfJpeg(c){
   const jpg=new Uint8Array(await(await blobOf(c,'image/jpeg',.97)).arrayBuffer());
-  const wPt=(148/25.4*72).toFixed(2),hPt=(100/25.4*72).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const [mw,mh]=c.width>c.height?[148,100]:[100,148],wPt=(mw/25.4*72).toFixed(2),hPt=(mh/25.4*72).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
   const content=`q ${wPt} 0 0 ${hPt} 0 0 cm /Im0 Do Q`;
   add('%PDF-1.4\n');const obj=(n,body)=>{offs[n]=len;add(`${n} 0 obj\n${body}\nendobj\n`)};
@@ -608,7 +613,7 @@ async function shareCanvas(){
   return c;
 }
 let shareReady=null,shareT;
-const shareKey=()=>[seed,...vals()].join('\u0001');
+const shareKey=()=>[W,seed,...vals()].join('\u0001');
 function prepareShare(){clearTimeout(shareT);shareT=setTimeout(async()=>{const key=shareKey();try{const c=await shareCanvas();const blob=await blobOf(c,'image/png');if(key===shareKey())shareReady={key,c,file:new File([blob],'letter-tree-story.png',{type:'image/png'})}}catch(e){}},700)}
 async function share(btn){
   let r=shareReady&&shareReady.key===shareKey()?shareReady:null;
@@ -624,6 +629,7 @@ async function share(btn){
       try{await navigator.share({files:[r.file]});return}
       catch(err){if(err&&err.name==='AbortError')return}
     }
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'레터 트리',text:'편지로 만든 크리스마스 트리 엽서',url:location.href.split('#')[0]});return}catch(err){if(err&&err.name==='AbortError')return}}
     await deliver(r.file,'letter-tree-story.png',r.c,'공유 시트를 열 수 없어 이미지를 띄웠어요. 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.');
   }finally{btn.disabled=false;btn.textContent=label}
 }
@@ -648,7 +654,7 @@ async function exportAs(kind,btn){
   btn.disabled=true;const label=btn.textContent;btn.textContent='만드는 중…';
   try{
     await fontsFor(...vals());
-    const d=design(seed,...vals()),c=document.createElement('canvas'),dpi=kind==='png'?1:2;c.width=PX_W*dpi;c.height=Math.round(PX_H*dpi);
+    const d=design(seed,...vals()),c=document.createElement('canvas'),dpi=kind==='png'?1:2;const[pw,ph]=pxSize();c.width=pw*dpi;c.height=ph*dpi;
     paint(c.getContext('2d'),d,c.width/W);
     await paintTexture(c.getContext('2d'),c.width,c.height);
     const name=`letter-tree-postcard.${kind}`,blob=kind==='png'?await pngWithDpi(c):await pdfOf(c);
@@ -659,6 +665,21 @@ $('png').addEventListener('click',e=>exportAs('png',e.currentTarget));
 let printing=false;
 $('share').addEventListener('click',e=>share(e.currentTarget));
 $('pdf').addEventListener('click',e=>{if(standalone&&!dl){if(printing)return;printing=true;render();setTimeout(()=>{printing=false;window.print()},50)}else exportAs('pdf',e.currentTarget)});
+
+/* phones get a portrait postcard; tablets and desktops keep landscape */
+const mq=window.matchMedia('(max-width: 600px)');
+function applyOrient(){
+  const p=mq.matches;W=p?1000:1480;H=p?1480:1000;
+  const ds=document.documentElement.style;ds.setProperty('--ar',W/H);ds.setProperty('--pw',p?'100mm':'148mm');ds.setProperty('--ph',p?'148mm':'100mm');
+  $('pagesize').textContent=`@page{size:${p?'100mm 148mm':'148mm 100mm'};margin:0}`;
+  $('spec').textContent=`${p?'100 × 148':'148 × 100'} mm · 이미지 300 DPI · 인쇄용 PDF 600 DPI`;
+  $('tex').innerHTML=texSVG('ptx');shareReady=null;
+}
+applyOrient();
+(mq.addEventListener?mq.addEventListener('change',()=>{applyOrient();render('anim')}):mq.addListener(()=>{applyOrient();render('anim')}));
+// keep the typing area clear of the fixed action bar while the on-screen keyboard is up
+if(window.visualViewport){const vv=window.visualViewport,kb=()=>document.body.classList.toggle('kb',vv.height<window.innerHeight*.78);vv.addEventListener('resize',kb);kb()}
+document.addEventListener('focusin',e=>{if(e.target.matches('textarea,input'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)});
 
 let fontsOK=false;
 Promise.race([fontsFor(...vals()).then(()=>fontsOK=true),new Promise(r=>setTimeout(r,1500))]).then(()=>{render('anim');if(!fontsOK)fontsFor(...vals()).then(()=>render())});
