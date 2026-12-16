@@ -582,7 +582,7 @@ const $=id=>document.getElementById(id);
 const stage=$('stage'),letterEl=$('letter'),nameEl=$('name'),count=$('count'),spinBtn=$('spin'),hist=$('hist'),printBox=$('print'),greetEl=$('greet'),gcount=$('gcount');
 {const t=$('tex');t.style.setProperty('--tex',TEX_OP);t.innerHTML=texSVG('ptx')}
 const newSeed=()=>(crypto.getRandomValues(new Uint32Array(1))[0]||1)>>>0;
-let seed,history=[],busy=false,bgKey='pink';
+let seed,history=[],busy=false,bgKey='ivory';
 try{const s=JSON.parse(localStorage.getItem('letter-tree-v2')||'null');if(s){letterEl.value=String(s.letter||'').slice(0,MAXL);if(typeof s.name==='string')nameEl.value=s.name.replace(/[^A-Za-z]/g,'').slice(0,5);if(BGS[s.bg])bgKey=s.bg;if(typeof s.greet==='string')greetEl.value=s.greet.replace(/[^A-Za-z]/g,'').slice(0,5).toLowerCase();seed=s.seed>>>0;history=(s.history||[]).slice(0,8)}}catch(e){}
 const firstVisit=!seed;
 if(!seed)seed=newSeed();
