@@ -49,7 +49,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items
 </style>
 <div class="wrap">
 <header>
-  <h1>레터 트리</h1>
+  <div class="hrow"><h1>레터 트리</h1><div class="lang" role="radiogroup" aria-label="언어"><button type="button" data-l="ko" role="radio">KO</button><button type="button" data-l="en" role="radio">EN</button></div></div>
   <p>편지와 이름을 적으면 크리스마스 트리 엽서가 만들어져요.</p>
 </header>
 <main>
@@ -696,8 +696,8 @@ async function sheetAct(act){
   const r=shareReady&&shareReady.key===shareKey()?shareReady:await readyShare();
   const ok=m=>track('share_success',{method:m});
   if(act==='ig'||act==='more'){
-    if(canFiles(r.file)){try{await navigator.share(act==='ig'?{files:[r.file]}:{files:[r.file],title:'레터 트리',text:SH_TEXT});ok(act==='ig'?'instagram':'share_sheet');return}catch(err){if(err&&err.name==='AbortError')return}}
-    if(act==='more'&&navigator.share){try{await navigator.share({title:'레터 트리',text:SH_TEXT,url:utm('share_sheet')});ok('share_sheet_link');return}catch(err){if(err&&err.name==='AbortError')return}}
+    if(canFiles(r.file)){try{await navigator.share(act==='ig'?{files:[r.file]}:{files:[r.file],title:T('레터 트리'),text:T(SH_TEXT)});ok(act==='ig'?'instagram':'share_sheet');return}catch(err){if(err&&err.name==='AbortError')return}}
+    if(act==='more'&&navigator.share){try{await navigator.share({title:T('레터 트리'),text:T(SH_TEXT),url:utm('share_sheet')});ok('share_sheet_link');return}catch(err){if(err&&err.name==='AbortError')return}}
     const how=await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.');
     if(how)track('image_download',{format:'story',method:how});
     if(act==='ig')toast('이미지를 저장했어요. 인스타그램에서 올려 주세요');
@@ -705,7 +705,7 @@ async function sheetAct(act){
   }
   if(act==='save'){const how=await deliver(r.file,'letter-tree-story.png',r.c,'이미지를 길게 눌러 사진에 저장해 주세요.');if(how)track('image_download',{format:'story',method:how});return}
   if(act==='copy')return copyLink();
-  const msg=`${SH_TEXT} ${utm(act)}`; // the app opens; whether it is sent cannot be known, so only the click is counted
+  const msg=`${T(SH_TEXT)} ${utm(act)}`; // the app opens; whether it is sent cannot be known, so only the click is counted
   const url=act==='sms'?`sms:?&body=${encodeURIComponent(msg)}`:`https://line.me/R/share?text=${encodeURIComponent(msg)}`;
   const a=document.createElement('a');a.href=url;if(act==='line'){a.target='_blank';a.rel='noopener'}document.body.appendChild(a);a.click();a.remove();
 }
@@ -815,6 +815,61 @@ Promise.race([fontsFor(...vals()).then(()=>fontsOK=true),new Promise(r=>setTimeo
 
 window.__tree={evLog,treeScore,shareCanvas,paintTexture,letterTx,SCALE,design,paint,pdfOf,pngWithDpi,setSeed:s=>{seed=s;render()},rectPoly,hit,toLocal,starPts,cover,textPolys,glyph};
 }
+</script>
+<style>
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.lang{display:flex;gap:2px;padding:3px;background:var(--field);border-radius:10px;flex:none}
+.lang button{min-width:44px;min-height:32px;border-radius:8px;font-size:13px;font-weight:600;color:var(--t3);letter-spacing:.02em}
+.lang button[aria-checked=true]{background:var(--card);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+</style>
+<script>
+(()=>{
+const D={'레터 트리':'Letter Tree','레터 트리 — 크리스마스 엽서':'Letter Tree — Christmas Postcard','편지와 이름을 적으면 크리스마스 트리 엽서가 만들어져요.':'Write a letter and a name, and it grows into a Christmas tree postcard.',
+'엽서 미리보기':'Postcard preview','다시 돌리기':'Spin again','이미지 저장':'Save image','인쇄하기':'Print','이미지로 공유':'Share image','링크 복사':'Copy link','저장 · 인쇄':'Save · Print',
+'편지':'Letter','전하고 싶은 말을 적어 주세요':'Write what you want to say','짧을수록 나무는 홀쭉하고 기둥은 길어져요.':'Shorter letters make a slimmer tree with a taller trunk.',
+'보내는 사람 (영문)':'From (English letters)','영문 5자 · 구슬과':'Up to 5 letters · on the baubles and after','에 들어가요.':'','인사말':'Greeting','가운데를 영문 5자까지 바꿀 수 있어요.':'Change the middle, up to 5 letters.',
+'배경':'Background','핑크':'Pink','화이트':'White','아이보리':'Ivory','이전 결과':'Previous results',
+'방문 통계를 위해 Google 애널리틱스를 사용해요. 쓰신 편지와 이름은 이 기기에만 머물고 어디에도 전송되거나 저장되지 않아요.':'We use Google Analytics for visit statistics. Your letter and name stay on this device and are never sent or stored anywhere.',
+'엽서를 준비하는 중…':'Preparing your postcard…','엽서 공유하기':'Share postcard','인스타그램':'Instagram','메시지':'Messages','라인':'LINE','더보기':'More',
+'엽서 저장하기':'Save postcard','이미지로 저장':'Save as image','사진 앨범에 보관하거나 SNS에 올릴 때':'To keep in your photos or post on social media','100 × 148 mm 엽서 크기로 출력할 때':'To print at postcard size, 100 × 148 mm',
+'닫기':'Close','완성된 엽서 이미지':'Finished postcard image','편지 트리 엽서':'Letter tree postcard','공유할 엽서 이미지':'Postcard image to share','이미지를 만들지 못했어요':'Couldn’t create the image',
+'링크를 복사했어요':'Link copied','편지로 만든 크리스마스 트리 엽서':'A Christmas tree postcard made from a letter','이미지를 길게 눌러 사진에 저장한 뒤 인스타그램에 올려 주세요.':'Press and hold the image to save it to Photos, then post it on Instagram.',
+'이미지를 저장했어요. 인스타그램에서 올려 주세요':'Image saved. Post it on Instagram','이미지를 길게 눌러 사진에 저장해 주세요.':'Press and hold the image to save it to Photos.','만드는 중…':'Making…',
+'이 화면에서는 파일 저장을 쓸 수 없어 이미지를 띄웠어요. 이미지를 길게 누르거나 오른쪽 클릭해 저장해 주세요.':'This browser can’t save files, so the image is shown instead. Press and hold or right-click it to save.',
+'파일을 만들지 못했어요. 이미지 저장으로 다시 시도해 주세요.':'Couldn’t create the file. Try Save image instead.','이미지가 준비됐어요. 공유하기를 한 번 더 눌러 주세요':'Your image is ready. Tap share once more','언어':'Language'};
+const RX=[[/^이전 결과 (\d+) 다시 보기$/,'Show result $1 again'],[/^복사가 막혀 있어요: /,'Copy is blocked: ']];
+const L=document.getElementById('letter'),KO_LETTER=L.defaultValue,EN_LETTER="2026 X-MAS\nMay this year stay with you\nas a warm, happy memory.\nQuiet talks with the ones we love\nare never small things.\nLet's love deeper, and more.\nMerry X-Mas";
+let lang='ko';
+function tr(t){const k=t.trim();if(!k)return null;if(k in D)return t.replace(k,D[k]);for(const[r,v]of RX)if(r.test(k))return t.replace(r,v);return null}
+window.T=s=>lang==='en'?(D[s]||s):s;
+const ATTR=['placeholder','aria-label','title','alt'],tx=new Map();
+const skip=n=>{for(let e=n.nodeType===1?n:n.parentElement;e;e=e.parentElement){if(e.id==='stage'||e.tagName==='TEXTAREA'||e.tagName==='SCRIPT'||e.tagName==='STYLE')return true}return false};
+function txt(n){if(skip(n))return;const v=tr(n.data);if(v!==null){if(!tx.has(n))tx.set(n,n.data);n.data=v}}
+function en(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())txt(n);
+  const els=root.nodeType===1?[root,...root.querySelectorAll('*')]:[...root.querySelectorAll('*')];
+  for(const e of els){if(e.id==='stage')continue;for(const a of ATTR){const o=e.getAttribute(a);if(o&&/[가-힣]/.test(o)){const v=tr(o);if(v!==null){e.setAttribute('data-ko-'+a,o);e.setAttribute(a,v)}}}}
+}
+function ko(){
+  for(const[n,o]of tx)n.data=o;tx.clear();
+  for(const a of ATTR)for(const e of document.querySelectorAll('[data-ko-'+a+']')){e.setAttribute(a,e.getAttribute('data-ko-'+a));e.removeAttribute('data-ko-'+a)}
+}
+const mo=new MutationObserver(ms=>{if(lang!=='en')return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(x=>{if(x.nodeType===3)txt(x);else if(x.nodeType===1&&!skip(x))en(x)});else if(m.type==='characterData')txt(m.target);else if(!skip(m.target))en(m.target)}});
+function set(l,user){
+  if(l===lang)return;lang=l;document.documentElement.lang=l;
+  if(l==='en'){en(document.body);document.title=D['레터 트리 — 크리스마스 엽서'];mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR})}
+  else{mo.disconnect();ko();document.title='레터 트리 — 크리스마스 엽서'}
+  const want=l==='en'?EN_LETTER:KO_LETTER,other=l==='en'?KO_LETTER:EN_LETTER;
+  if(L.value.trim()===other.trim()){L.value=want;L.dispatchEvent(new Event('input',{bubbles:true}))}
+  mark();try{localStorage.setItem('lt-lang',l)}catch(e){}
+  if(user&&typeof track==='function')track('language_change',{language:l});
+}
+const mark=()=>document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-checked',b.dataset.l===lang));
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>set(b.dataset.l,true)));
+mark();
+let init='ko';try{init=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lt-lang')||(/^ko/i.test(navigator.language)?'ko':'en')}catch(e){}
+if(init==='en')set('en');
+})();
 </script>
 </body>
 </html>
